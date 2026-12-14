@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umniah Enterprise- CCTV Selector tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: simple, friendly, one thing at a time for a non-expert
+   IDEA: a quotation sheet you fill by answering questions
+   PICTURE: the quotation list itself; the wizard is big tiles, one question per screen
+   COLOUR and TYPE: aluminium ground, black ink, orange pointer; Geist
+   LAYOUT: one centred column, big buttons, big quantity stepper */
+:root{--q-bg:#e5e1e6;--q-card:#ffffff;--q-ink:#202a44;--q-mute:#5c6278;--q-line:#d4cfd6;--q-acc:#ce0037;--q-accs:#fbe5ec;--q-warn:#b0002f;--q-ok:#2f8f70;--q-oks:#e4f3ed;--q-pri:#202a44;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--q-bg:#151c30;--q-card:#202a44;--q-ink:#ffffff;--q-mute:#b3b8cb;--q-line:#34406a;--q-acc:#ff2e63;--q-accs:#3a1730;--q-warn:#ff8fa8;--q-ok:#56b093;--q-oks:#173a31;--q-pri:#ce0037;color-scheme:dark}}
+:root[data-theme=light]{--q-bg:#e5e1e6;--q-card:#ffffff;--q-ink:#202a44;--q-mute:#5c6278;--q-line:#d4cfd6;--q-acc:#ce0037;--q-accs:#fbe5ec;--q-warn:#b0002f;--q-ok:#2f8f70;--q-oks:#e4f3ed;--q-pri:#202a44;color-scheme:light}
+:root[data-theme=dark]{--q-bg:#151c30;--q-card:#202a44;--q-ink:#ffffff;--q-mute:#b3b8cb;--q-line:#34406a;--q-acc:#ff2e63;--q-accs:#3a1730;--q-warn:#ff8fa8;--q-ok:#56b093;--q-oks:#173a31;--q-pri:#ce0037;color-scheme:dark}
+html:root[data-mode=light],html:root[data-mode=light] body{--q-bg:#e5e1e6;--q-card:#ffffff;--q-ink:#202a44;--q-mute:#5c6278;--q-line:#d4cfd6;--q-acc:#ce0037;--q-accs:#fbe5ec;--q-warn:#b0002f;--q-ok:#2f8f70;--q-oks:#e4f3ed;--q-pri:#202a44;color-scheme:light}
+html:root[data-mode=dark],html:root[data-mode=dark] body{--q-bg:#151c30;--q-card:#202a44;--q-ink:#ffffff;--q-mute:#b3b8cb;--q-line:#34406a;--q-acc:#ff2e63;--q-accs:#3a1730;--q-warn:#ff8fa8;--q-ok:#56b093;--q-oks:#173a31;--q-pri:#ce0037;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--q-bg);color:var(--q-ink);font:15px/1.5 Geist,"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:600;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+.top{background:linear-gradient(100deg,#202a44 0%,#202a44 55%,#6b1640 80%,#ce0037 100%);color:#fff;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:12px max(4vw,14px)}
+.top h1{font-size:20px;font-weight:600;letter-spacing:.2px}.top h1 span{font-weight:400}
+.tot{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}.tot b{font-size:19px}
+main{max-width:920px;margin:0 auto;padding:clamp(18px,3vw,34px) max(4vw,14px) 80px}
+.card{background:var(--q-card);border:1px solid var(--q-line);border-radius:14px;padding:clamp(14px,2vw,20px);margin-bottom:14px}
+.btn{font:500 14px Geist,"IBM Plex Sans Arabic",sans-serif;border:1px solid var(--q-line);background:var(--q-card);color:var(--q-ink);border-radius:999px;padding:8px 18px;min-height:40px;cursor:pointer}
+.btn:hover{border-color:var(--q-ink)}.btn.pri{background:var(--q-pri);border-color:var(--q-pri);color:#fff}.btn.pri:hover{background:#ce0037;border-color:#ce0037}.btn.big{font-size:19px;padding:16px 26px;min-height:60px;width:100%}
+.btn.link{background:none;border:0;color:var(--q-mute);text-decoration:underline;min-height:40px;padding:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--q-acc);outline-offset:2px}
+input,textarea{font:15px Geist,"IBM Plex Sans Arabic",sans-serif;color:var(--q-ink);background:var(--q-card);border:1px solid var(--q-line);border-radius:10px;padding:8px 11px;min-height:40px;width:100%}
+textarea{min-height:100px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:500}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+.muted{color:var(--q-mute);font-size:14px}
+/* wizard */
+.prog{display:flex;gap:6px;margin-bottom:18px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--q-line)}.prog i.on{background:var(--q-acc)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:18px 0}
+.tile{font:500 18px Geist,"IBM Plex Sans Arabic",sans-serif;text-align:left;border:2px solid var(--q-line);background:var(--q-card);color:var(--q-ink);border-radius:14px;padding:18px;min-height:84px;cursor:pointer}
+.tile small{display:block;font-size:14px;color:var(--q-mute);font-weight:400;margin-top:4px}
+.tile[aria-pressed=true]{border-color:var(--q-acc);background:var(--q-accs)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;margin:28px 0}
+.stepper button{width:72px;height:72px;border-radius:50%;font:600 34px Geist,"IBM Plex Sans Arabic",sans-serif;border:2px solid var(--q-ink);background:var(--q-card);color:var(--q-ink);cursor:pointer}
+.stepper input{width:130px;height:80px;text-align:center;font:700 44px Geist,"IBM Plex Sans Arabic",sans-serif}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+.result{background:var(--q-accs);border-radius:14px;padding:20px;margin:16px 0}
+.result .model{font:700 clamp(22px,3vw,30px)/1.1 Geist,"IBM Plex Sans Arabic",sans-serif;overflow-wrap:anywhere;margin:4px 0 6px}
+.result ul{margin:10px 0;padding-left:20px}
+.money{display:flex;gap:28px;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin-top:10px}.money b{display:block;font-size:22px}
+/* quote list */
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 18px;align-items:center;padding:16px 0;border-bottom:1px solid var(--q-line)}
+.line .what b{font-size:15px}.line .what .m{font-weight:600;overflow-wrap:anywhere}.line .what .d{color:var(--q-mute);font-size:14px}
+.qs{display:flex;align-items:center;gap:6px}.qs button{width:36px;height:36px;border-radius:50%;border:1px solid var(--q-ink);background:var(--q-card);color:var(--q-ink);font:600 18px Geist,"IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.qs input{width:56px;text-align:center;font-weight:600;font-size:16px;padding:4px}
+.amt{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:130px}.amt b{font-size:16px;display:block}
+.acts{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap;margin-top:-6px}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.days button{border:1px solid var(--q-line);background:none;color:var(--q-ink);border-radius:999px;padding:4px 12px;min-height:34px;font:13px Geist,"IBM Plex Sans Arabic",sans-serif;cursor:pointer}.days button[aria-pressed=true]{background:var(--q-ink);color:var(--q-card)}
+.totals{margin-top:18px;margin-inline-start:auto;max-width:400px;font-variant-numeric:tabular-nums}
+.totals div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--q-line)}
+.totals .g{font-size:18px;font-weight:700;border-bottom:3px solid var(--q-acc)}
+.empty{border:2px dashed var(--q-line);border-radius:14px;padding:26px;text-align:center;color:var(--q-mute);margin:10px 0}
+.note{color:var(--q-warn);font-size:14px}
+details{margin-top:14px}details summary{cursor:pointer;font-weight:500;min-height:40px;padding:8px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--q-ink);color:var(--q-bg);padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}.tabs button{background:none;border:0;color:inherit;opacity:.7;font:500 14px Geist,"IBM Plex Sans Arabic",sans-serif;padding:8px 12px;border-radius:10px;min-height:40px;cursor:pointer}
+.tabs button[aria-current=true]{opacity:1;background:rgba(255,255,255,.16);box-shadow:inset 0 -3px 0 #fff}
+.cnt{background:#fff;color:#ce0037;font-weight:600;border-radius:999px;padding:1px 8px;font-size:13px;margin-inline-start:4px}
+.qgrid{display:grid;gap:12px;margin-top:10px}.ql{font-weight:600;font-size:13.5px;margin-bottom:5px}
+.prod{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 20px;align-items:center;padding:14px;border:1px solid var(--q-line);border-radius:12px;margin-top:10px}
+.prod.on{border:2px solid var(--q-acc);background:var(--q-accs)}
+.prod .m{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.best{display:inline-block;background:var(--q-acc);color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:1px 8px;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips span{font-size:13px;border:1px solid var(--q-line);border-radius:999px;padding:2px 9px;background:var(--q-card);white-space:nowrap}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--q-line)}
+@media(max-width:600px){.prod{grid-template-columns:minmax(0,1fr) auto}.prod .what{grid-column:1/-1}.tabs{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}.tabs button{white-space:nowrap;padding:8px 10px}}
+.opts,.pics{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:grid;text-align:start;border:1.5px solid var(--q-line);background:var(--q-card);color:var(--q-ink);border-radius:10px;padding:5px 11px;min-height:38px;cursor:pointer;font:13px/1.35 Geist,"IBM Plex Sans Arabic",sans-serif}
+.opt b{font-weight:600}
+.opt small,.pic small{color:var(--q-mute);font-size:11.5px}
+.opt[aria-pressed=true],.pic[aria-pressed=true]{border-color:var(--q-acc);background:var(--q-accs)}
+.pic{display:grid;justify-items:center;text-align:center;width:112px;border:1.5px solid var(--q-line);background:var(--q-card);color:var(--q-ink);border-radius:10px;padding:6px;cursor:pointer;font:13px/1.3 Geist,"IBM Plex Sans Arabic",sans-serif}
+.pic svg{width:100%;max-width:76px;height:auto}
+svg .wall{fill:var(--q-line)}svg .body{fill:light-dark(#f4f4f5,#c9ccd1);stroke:var(--q-ink);stroke-width:2}svg .glass{fill:light-dark(#2b2f36,#0b0b0d);stroke:var(--q-ink);stroke-width:2}
+svg .lens{fill:#111;stroke:#555;stroke-width:2}svg .hi{fill:#fff;opacity:.85}svg .arm{fill:none;stroke:var(--q-ink);stroke-width:4;stroke-linejoin:round}svg .tick{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.bigq button{width:42px;height:42px;font-size:22px}.bigq input{width:70px;height:42px;font-size:19px}
+.pick{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:14px;padding:12px;border-radius:14px;background:var(--q-oks);border:2px solid var(--q-ok)}
+.pick .ok{color:var(--q-ok);font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.pick .ok i{width:18px;height:18px;border-radius:50%;background:var(--q-ok);color:#fff;display:inline-grid;place-items:center;font-style:normal;font-size:12px;line-height:1}
+.pick.dim{background:var(--q-card);border-color:var(--q-line)}
+.pick.dim{opacity:.7;border-style:dashed}.pick .m{font-weight:700;font-size:17px;overflow-wrap:anywhere}.pick .d{font-size:13px;color:var(--q-mute)}
+.gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+@media(max-width:600px){.pick{grid-template-columns:80px minmax(0,1fr)}.pick .amt{grid-column:1/-1;text-align:start}.pic{width:calc(50% - 4px)}}
+.who{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:6px}.who>span{display:grid}.who b{font-size:17px}
+.req{color:var(--q-acc)}input.missing{border:2px solid var(--q-acc);background:var(--q-accs)}
+textarea{font-size:15px;line-height:1.6}
+.presales{display:grid;gap:4px;margin-top:18px;padding:16px 18px;border-radius:12px;background:var(--q-accs);border:2px solid var(--q-acc)}.presales b{font-size:18px}
+.over{background:#fff;color:#ce0037;font-weight:600;border-radius:999px;padding:2px 10px;font-size:13px;margin-inline-start:6px}
+ul.terms{margin:0;padding-inline-start:20px;line-height:1.7}
+.fixed{min-height:40px;display:flex;align-items:center;padding:8px 11px;border-radius:10px;background:var(--q-bg);color:var(--q-ink);font-size:14px}
+.pvbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;position:sticky;top:0;z-index:3;background:var(--q-bg);padding:10px 0}
+.pvbar .dl{display:flex;gap:8px;margin-inline-start:auto;flex-wrap:wrap}
+.pv .pp{zoom:var(--z,1);margin:0 auto 18px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.tools{display:flex;gap:6px;align-items:center}
+.tbtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;min-height:40px;min-width:44px;padding:6px 12px;font:600 15px Geist,"IBM Plex Sans Arabic",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.tbtn:hover{border-color:#fff;background:rgba(255,255,255,.18)}
+.bnote{display:flex;gap:12px;align-items:center;font-size:13px;padding:8px 12px;border-radius:12px;background:var(--q-accs);border:1px solid var(--q-line)}
+.bnote svg{width:64px;flex:none}
+.pick .pp0 svg{width:100%;max-width:84px;height:auto}
+.afilters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}.afilters .f{min-width:200px}
+select{font:14px Geist,"IBM Plex Sans Arabic",sans-serif;color:var(--q-ink);background:var(--q-card);border:1px solid var(--q-line);border-radius:10px;padding:8px 10px;min-height:40px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}.kpis>div{background:var(--q-card);border:1px solid var(--q-line);border-radius:12px;padding:12px 14px;display:grid;gap:2px}.kpis span{font-size:12.5px;color:var(--q-mute)}.kpis b{font-size:19px;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}.atable{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.atable th{font-size:12px;color:var(--q-mute);font-weight:600;text-align:start;padding:7px 8px;border-bottom:1px solid var(--q-line);white-space:nowrap}.atable td{padding:8px;border-bottom:1px solid var(--q-line);vertical-align:middle}.atable .n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adl{display:inline-flex;gap:6px}.btn.sm{min-height:32px;padding:4px 10px;font-size:12.5px}.gh .dl{display:flex;gap:8px;flex-wrap:wrap}
+#modal{position:fixed;inset:0;z-index:50;background:rgba(10,14,28,.55);display:grid;place-items:center;padding:16px}#modal[hidden]{display:none}
+.mbox{background:var(--q-card);color:var(--q-ink);border-radius:16px;padding:20px 22px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}.mbox h3{font-size:18px;margin-bottom:8px}.mbox p{margin:0 0 16px;color:var(--q-mute)}.mbox .row{justify-content:flex-end;gap:8px;display:flex}
+.navb{display:flex;gap:8px;flex-wrap:wrap}
+.welcome .lead{font-size:16px;color:var(--q-mute);max-width:65ch;margin:4px 0 18px}
+.wsteps{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.wsteps li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--q-line);border-radius:12px;background:var(--q-bg)}
+.wsteps .wn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--q-pri);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.wsteps li div{display:grid;gap:2px}.wsteps li span{color:var(--q-mute);font-size:14px}
+.wready{padding:12px 14px;border-radius:12px;background:var(--q-oks);border:1px solid var(--q-ok)}.wready ul{margin:6px 0 0;padding-inline-start:20px}.wready li{margin:3px 0;font-size:14px}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){.line{grid-template-columns:minmax(0,1fr) auto}.amt{grid-column:2;grid-row:2}.qs{grid-row:2}.stepper button{width:60px;height:60px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+<header class="top"><h1 dir="ltr">Umniah Enterprise <span>- CCTV Selector tool</span></h1><nav class="tabs" id="tabs" aria-label="Steps"></nav><div class="tot" id="hdrTot"></div><div class="tools" id="tools"></div></header>
+<main id="app"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal" hidden></div>
+<script>
+{
+const CAT = {"cams":[{"model":"DS-2CD1021G0-I(2.8mm)","series":"Value","form":"Bullet","mp":2,"gen":"G0","night":"ir","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":19.482},{"model":"DS-2CD1021G0-I(4mm)","series":"Value","form":"Bullet","mp":2,"gen":"G0","night":"ir","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":19.482},{"model":"DS-2CD1121G0-I","series":"Value","form":"Dome","mp":2,"gen":"G0","night":"ir","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":true,"price":20.456},{"model":"DS-2CD1023G2-LI(2.8mm)","series":"Value","form":"Bullet","mp":2,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":29.224},{"model":"DS-2CD1023G2-LI(4mm)","series":"Value","form":"Bullet","mp":2,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":29.224},{"model":"DS-2CD1123G2-LI(2.8mm)","series":"Value","form":"Dome","mp":2,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":30.198},{"model":"DS-2CD1123G2-LI(4mm)","series":"Value","form":"Dome","mp":2,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":30.198},{"model":"DS-2CD1027G2-L(2.8mm)","series":"Value","form":"Bullet","mp":2,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":35.068},{"model":"DS-2CD1027G2-L(4mm)","series":"Value","form":"Bullet","mp":2,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":35.068},{"model":"DS-2CD1327G2-L(2.8mm)","series":"Value","form":"Turret","mp":2,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":36.044},{"model":"DS-2CD1327G2-L(4mm)","series":"Value","form":"Turret","mp":2,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":36.044},{"model":"DS-2CD1041G0-I(2.8mm)","series":"Value","form":"Bullet","mp":4,"gen":"G0","night":"ir","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":27.276},{"model":"DS-2CD1041G0-I(4mm)","series":"Value","form":"Bullet","mp":4,"gen":"G0","night":"ir","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":27.276},{"model":"DS-2CD1141G0-I(2.8mm)","series":"Value","form":"Dome","mp":4,"gen":"G0","night":"ir","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":28.25},{"model":"DS-2CD1043G2-LI(2.8mm)","series":"Value","form":"Bullet","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":41.888},{"model":"DS-2CD1043G2-LI(4mm)","series":"Value","form":"Bullet","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":41.888},{"model":"DS-2CD1143G2-LI(2.8mm)","series":"Value","form":"Dome","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":42.862},{"model":"DS-2CD1143G2-LI(4mm)","series":"Value","form":"Dome","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":42.862},{"model":"DS-2CD1047G2-L(2.8mm)","series":"Value","form":"Bullet","mp":4,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":50.656},{"model":"DS-2CD1047G2-L(4mm)","series":"Value","form":"Bullet","mp":4,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":50.656},{"model":"DS-2CD1347G2-L(2.8mm)","series":"Value","form":"Turret","mp":4,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":50.656},{"model":"DS-2CD1347G2-L(4mm)","series":"Value","form":"Turret","mp":4,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":50.656},{"model":"DS-2CD1047G3H-LI(2.8mm)","series":"Value","form":"Bullet","mp":4,"gen":"G3H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":56.5},{"model":"DS-2CD1047G3H-LI(4mm)","series":"Value","form":"Bullet","mp":4,"gen":"G3H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":56.5},{"model":"DS-2CD1147G3H-LI(2.8mm)","series":"Value","form":"Dome","mp":4,"gen":"G3H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":59.422},{"model":"DS-2CD1147G3H-LI(4mm)","series":"Value","form":"Dome","mp":4,"gen":"G3H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":59.422},{"model":"DS-2CD1T47G3H-LI(2.8mm)","series":"Value","form":"Bullet (long-range)","mp":4,"gen":"G3H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":61.37},{"model":"DS-2CD1T47G3H-LI(4mm)","series":"Value","form":"Bullet (long-range)","mp":4,"gen":"G3H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":61.37},{"model":"DS-2CD2043G2-LI(2.8mm)","series":"Pro","form":"Bullet","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":67.216},{"model":"DS-2CD2043G2-LI(4mm)","series":"Pro","form":"Bullet","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":67.216},{"model":"DS-2CD2043G2-LI(6mm)","series":"Pro","form":"Bullet","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"6","varifocal":false,"smart":true,"lensAssumed":false,"price":67.216},{"model":"DS-2CD2143G2-LI(2.8mm)","series":"Pro","form":"Dome","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":68.19},{"model":"DS-2CD2143G2-LI(4mm)","series":"Pro","form":"Dome","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":68.19},{"model":"DS-2CD2047G2H-LI(2.8mm)","series":"Pro","form":"Bullet","mp":4,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":83.776},{"model":"DS-2CD2047G2H-LI(4mm)","series":"Pro","form":"Bullet","mp":4,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":83.776},{"model":"DS-2CD2T47G2H-LI(2.8mm)","series":"Pro","form":"Bullet (long-range)","mp":4,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":96.44},{"model":"DS-2CD2T47G2H-LI(4mm)","series":"Pro","form":"Bullet (long-range)","mp":4,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":96.44},{"model":"DS-2CD2347G2H-LI(2.8mm)","series":"Pro","form":"Turret","mp":4,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":96.44},{"model":"DS-2CD2347G2H-LI(4mm)","series":"Pro","form":"Turret","mp":4,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":96.44},{"model":"DS-2CD1053G0-I(2.8mm)","series":"Value","form":"Bullet","mp":5,"gen":"G0","night":"ir","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":49.682},{"model":"DS-2CD1053G0-I(4mm)","series":"Value","form":"Bullet","mp":5,"gen":"G0","night":"ir","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":49.682},{"model":"DS-2CD1153G0-I(2.8mm)","series":"Value","form":"Dome","mp":5,"gen":"G0","night":"ir","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":50.656},{"model":"DS-2CD1153G0-I(4mm)","series":"Value","form":"Dome","mp":5,"gen":"G0","night":"ir","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":50.656},{"model":"DS-2CD1063G2-LI(2.8mm)","series":"Value","form":"Bullet","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":53.578},{"model":"DS-2CD1063G2-LI(4mm)","series":"Value","form":"Bullet","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":53.578},{"model":"DS-2CD1163G2-LI(2.8mm)","series":"Value","form":"Dome","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":54.552},{"model":"DS-2CD1163G2-LI(4mm)","series":"Value","form":"Dome","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":54.552},{"model":"DS-2CD1067G2-L(2.8mm)","series":"Value","form":"Bullet","mp":6,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":66.242},{"model":"DS-2CD1067G2-L(4mm)","series":"Value","form":"Bullet","mp":6,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":66.242},{"model":"DS-2CD1367G2-L(2.8mm)","series":"Value","form":"Turret","mp":6,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":66.242},{"model":"DS-2CD1367G2-L(4mm)","series":"Value","form":"Turret","mp":6,"gen":"G2","night":"cv","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":66.242},{"model":"DS-2CD2063G2-LI(2.8mm)","series":"Pro","form":"Bullet","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":72.086},{"model":"DS-2CD2063G2-LI(4mm)","series":"Pro","form":"Bullet","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":72.086},{"model":"DS-2CD2063G2-LI(6mm)","series":"Pro","form":"Bullet","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"6","varifocal":false,"smart":true,"lensAssumed":false,"price":72.086},{"model":"DS-2CD2163G2-LI(2.8mm)","series":"Pro","form":"Dome","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":72.086},{"model":"DS-2CD2163G2-LI(4mm)","series":"Pro","form":"Dome","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":72.086},{"model":"DS-2CD1083G2-LI(2.8mm)","series":"Value","form":"Bullet","mp":8,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":63.318},{"model":"DS-2CD1083G2-LI(4mm)","series":"Value","form":"Bullet","mp":8,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":63.318},{"model":"DS-2CD1183G2-LI(2.8mm)(Jordan)","series":"Value","form":"Dome","mp":8,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":false,"lensAssumed":false,"price":63.318},{"model":"DS-2CD1183G2-LI(4mm)(Jordan)","series":"Value","form":"Dome","mp":8,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":false,"lensAssumed":false,"price":63.318},{"model":"DS-2CD2083G2-LI(2.8mm)","series":"Pro","form":"Bullet","mp":8,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":83.776},{"model":"DS-2CD2083G2-LI(4mm)","series":"Pro","form":"Bullet","mp":8,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":83.776},{"model":"DS-2CD2083G2-LI(6mm)","series":"Pro","form":"Bullet","mp":8,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"6","varifocal":false,"smart":true,"lensAssumed":false,"price":83.776},{"model":"DS-2CD2183G2-LI(4mm)","series":"Pro","form":"Dome","mp":8,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":83.776},{"model":"DS-2CD2183G2-LI(2.8mm)","series":"Pro","form":"Dome","mp":8,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":83.776},{"model":"DS-2CD2087G2H-LI(2.8mm)","series":"Pro","form":"Bullet","mp":8,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":112.026},{"model":"DS-2CD2087G2H-LI(4mm)","series":"Pro","form":"Bullet","mp":8,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":112.026},{"model":"DS-2CD2387G2H-LI(2.8mm)","series":"Pro","form":"Turret","mp":8,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":112.026},{"model":"DS-2CD2387G2H-LI(4mm)","series":"Pro","form":"Turret","mp":8,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":112.026},{"model":"DS-2CD2T87G2H-LI(2.8mm)","series":"Pro","form":"Bullet (long-range)","mp":8,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8","varifocal":false,"smart":true,"lensAssumed":false,"price":165.604},{"model":"DS-2CD2T87G2H-LI(4mm)","series":"Pro","form":"Bullet (long-range)","mp":8,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"4","varifocal":false,"smart":true,"lensAssumed":false,"price":165.604},{"model":"DS-2CD1643G2-LIZ(2.8-12mm)","series":"Value","form":"Bullet (motorized zoom)","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8-12","varifocal":true,"smart":false,"lensAssumed":false,"price":76.956},{"model":"DS-2CD1743G2-LIZ(2.8-12mm)","series":"Value","form":"Dome (motorized zoom)","mp":4,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8-12","varifocal":true,"smart":false,"lensAssumed":false,"price":76.956},{"model":"DS-2CD1663G2-LIZ(2.8-12mm)","series":"Value","form":"Bullet (motorized zoom)","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8-12","varifocal":true,"smart":false,"lensAssumed":false,"price":82.802},{"model":"DS-2CD1763G2-LIZ(2.8-12mm)","series":"Value","form":"Dome (motorized zoom)","mp":6,"gen":"G2","night":"hybrid","colorvu":false,"pt":false,"lens":"2.8-12","varifocal":true,"smart":false,"lensAssumed":false,"price":82.802},{"model":"DS-2CD2647G2HT-LIZS","series":"Pro","form":"Bullet (motorized zoom)","mp":4,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8-12","varifocal":true,"smart":true,"lensAssumed":true,"price":180.216},{"model":"DS-2CD2747G2HT-LIZS","series":"Pro","form":"Dome (motorized zoom)","mp":4,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8-12","varifocal":true,"smart":true,"lensAssumed":true,"price":180.216},{"model":"DS-2CD2687G2HT-LIZS","series":"Pro","form":"Bullet (motorized zoom)","mp":8,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8-12","varifocal":true,"smart":true,"lensAssumed":true,"price":209.44},{"model":"DS-2CD2787G2HT-LIZS","series":"Pro","form":"Dome (motorized zoom)","mp":8,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8-12","varifocal":true,"smart":true,"lensAssumed":true,"price":209.44},{"model":"DS-2CD2787G2H-LIPTRZS","series":"Pro","form":"Dome (motorized zoom)","mp":8,"gen":"G2H","night":"cv-hybrid","colorvu":true,"pt":false,"lens":"2.8-12","varifocal":true,"smart":true,"lensAssumed":true,"price":209.44},{"model":"DS-2DE2C400MWG-E(LV)(2.8mm)(JO)","series":"PT","form":"Pan-tilt","mp":4,"gen":"","night":"ir","pt":true,"colorvu":false,"lens":"2.8","varifocal":false,"smart":false,"price":56.5},{"model":"DS-2DE2C400MWG-E(LV)(4mm)(JO)","series":"PT","form":"Pan-tilt","mp":4,"gen":"","night":"ir","pt":true,"colorvu":false,"lens":"4","varifocal":false,"smart":false,"price":56.5}],"nvrs":[{"model":"DS-7604NXI-K1","ch":4,"bays":1,"poe":0,"size":"1U","vpro":false,"price":65.268},{"model":"DS-7604NXI-K1/4P","ch":4,"bays":1,"poe":4,"size":"1U","vpro":false,"price":89.62},{"model":"DS-7608NXI-K1","ch":8,"bays":1,"poe":0,"size":"1U","vpro":false,"price":79.88},{"model":"DS-7608NXI-K1/8P","ch":8,"bays":1,"poe":8,"size":"1U","vpro":false,"price":114.948},{"model":"DS-7608NXI-K2","ch":8,"bays":2,"poe":0,"size":"1U","vpro":false,"price":96.44},{"model":"DS-7608NXI-K2/8P","ch":8,"bays":2,"poe":8,"size":"1U","vpro":false,"price":150.992},{"model":"DS-7616NXI-K1","ch":16,"bays":1,"poe":0,"size":"1U","vpro":false,"price":107.156},{"model":"DS-7616NXI-K2","ch":16,"bays":2,"poe":0,"size":"1U","vpro":false,"price":113.974},{"model":"DS-7616NXI-K2/16P","ch":16,"bays":2,"poe":16,"size":"1U","vpro":false,"price":214.31},{"model":"DS-7632NXI-K2","ch":32,"bays":2,"poe":0,"size":"1U","vpro":false,"price":165.604},{"model":"DS-7632NXI-K2/16P","ch":32,"bays":2,"poe":16,"size":"1U","vpro":false,"price":258.146},{"model":"DS-7716NXI-K4","ch":16,"bays":4,"poe":0,"size":"1.5U","vpro":false,"price":214.31},{"model":"DS-7716NXI-K4/16P","ch":16,"bays":4,"poe":16,"size":"1.5U","vpro":false,"price":301.982},{"model":"DS-7732NXI-K4","ch":32,"bays":4,"poe":0,"size":"1.5U","vpro":false,"price":233.794},{"model":"DS-7732NXI-K4/16P","ch":32,"bays":4,"poe":16,"size":"1.5U","vpro":false,"price":340.948},{"model":"DS-7604NXI-K1/VPro","ch":4,"bays":1,"poe":0,"size":"1U","vpro":true,"price":124.69},{"model":"DS-7604NXI-K1/4P/VPro","ch":4,"bays":1,"poe":4,"size":"1U","vpro":true,"price":170.474},{"model":"DS-7608NXI-K1/VPro","ch":8,"bays":1,"poe":0,"size":"1U","vpro":true,"price":139.302},{"model":"DS-7608NXI-K1/8P/VPro","ch":8,"bays":1,"poe":8,"size":"1U","vpro":true,"price":209.44},{"model":"DS-7608NXI-K2/VPro","ch":8,"bays":2,"poe":0,"size":"1U","vpro":true,"price":180.216},{"model":"DS-7608NXI-K2/8P/VPro","ch":8,"bays":2,"poe":8,"size":"1U","vpro":true,"price":228.922},{"model":"DS-7616NXI-K1/VPro","ch":16,"bays":1,"poe":0,"size":"1U","vpro":true,"price":160.732},{"model":"DS-7616NXI-K2/VPro","ch":16,"bays":2,"poe":0,"size":"1U","vpro":true,"price":209.44},{"model":"DS-7616NXI-K2/16P/VPro","ch":16,"bays":2,"poe":16,"size":"1U","vpro":true,"price":321.466},{"model":"DS-7632NXI-K2/VPro","ch":32,"bays":2,"poe":0,"size":"1U","vpro":true,"price":243.534},{"model":"DS-7632NXI-K2/16P/VPro","ch":32,"bays":2,"poe":16,"size":"1U","vpro":true,"price":360.432},{"model":"DS-7716NXI-K4/VPro","ch":16,"bays":4,"poe":0,"size":"1.5U","vpro":true,"price":331.206},{"model":"DS-7716NXI-K4/16P/VPro","ch":16,"bays":4,"poe":16,"size":"1.5U","vpro":true,"price":433.492},{"model":"DS-7732NXI-K4/VPro","ch":32,"bays":4,"poe":0,"size":"1.5U","vpro":true,"price":360.432},{"model":"DS-7732NXI-K4/16P/VPro","ch":32,"bays":4,"poe":16,"size":"1.5U","vpro":true,"price":472.456}],"source":"Hikvision Jordan Price Book OCT 2026"};
+const TAX = 0.16;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r3 = n => Math.round((n + Number.EPSILON) * 1000) / 1000;
+const jod = n => Number(n).toLocaleString('en-US', {minimumFractionDigits:3, maximumFractionDigits:3});
+const today = () => new Date().toISOString().slice(0,10);
+const byModel = Object.fromEntries([...CAT.cams, ...CAT.nvrs].map(p => [p.model, p]));
+
+/* ---------- descriptions (decoded from model codes) ---------- */
+const NIGHT = {ir:'infrared night vision', hybrid:'Smart Hybrid Light night vision', cv:'ColorVu full-colour night vision', 'cv-hybrid':'ColorVu full-colour night vision with Smart Hybrid Light'};
+const camDesc = c => `${c.mp}MP ${c.form.replace(/ \(.*\)/,'').toLowerCase()} IP camera, ${c.varifocal ? c.lens+' mm motorized zoom lens' : c.lens+' mm lens'}, ${NIGHT[c.night]}${c.smart?', AcuSense smart detection':''}`;
+const nvrDesc = n => `${n.ch}-channel network video recorder, ${n.bays} hard-disk bay${n.bays>1?'s':''}${n.poe?', '+n.poe+' PoE ports':''}`;
+
+/* ---------- camera matching ---------- */
+const HFOV = {'2.8':103, '4':84, '6':54, '12':28}, HPIX = {2:1920, 4:2560, 5:2560, 6:3200, 8:3840};
+const reach = (c, faces) => HPIX[c.mp] / ((faces ? 250 : 63) * 2 * Math.tan((HFOV[c.varifocal ? '12' : c.lens] || 84) * Math.PI / 360));
+const SHAPE = {dome:/^Dome/, turret:/^Turret/, bullet:/^Bullet/};
+function matches(place, a){
+  const dist = +a.dist, faces = a.faces === 'yes';
+  const rules = [
+    c => a.shape === 'any' ? (place === 'outdoor' || !/^Bullet/.test(c.form)) : SHAPE[a.shape].test(c.form),
+    c => a.tier === 'economy' ? c.series === 'Value' : c.series === 'Pro',
+    c => a.night !== 'color' || c.colorvu,
+    c => reach(c, faces) >= dist,
+  ];
+  // hard rule: indoor is never a bullet, outdoor is always a bullet
+  const base = CAT.cams.filter(c => !c.pt && (place === 'outdoor' ? /^Bullet/.test(c.form) : !/^Bullet/.test(c.form)) && (!a.res || c.mp === +a.res));
+  let list = [], relaxed = 0;
+  for (let k = 0; k <= rules.length && !list.length; k++){ list = base.filter(c => rules.slice(k).every(f => f(c))); relaxed = k; }
+  const step = c => c.varifocal ? 3 : ({'2.8':0,'4':1,'6':2}[c.lens] ?? 1);
+  const ok = c => reach(c, faces) >= dist ? 0 : 1;
+  list.sort((x,y) => ok(x)-ok(y) || x.price*(1+.08*step(x)) - y.price*(1+.08*step(y)));
+  return {list, relaxed};
+}
+
+/* ---------- recorder (automatic) ---------- */
+function pickNvr(totalCams, mpList, days){
+  if (!totalCams) return null;
+  const BR = {2:2, 4:3, 5:3.5, 6:4, 8:6};
+  const tb = mpList.reduce((s,[mp,q]) => s + q*(BR[mp]||3), 0) * days * 86400 / 8 / 1e6;
+  const need = Math.max(8, totalCams), units = Math.max(1, Math.ceil(need / 32));   // no spare; 8 channels minimum
+  const perCh = Math.ceil(need / units), perCams = Math.ceil(totalCams / units), bays = Math.max(1, Math.ceil(tb / units / 10));
+  let pool = CAT.nvrs.filter(n => !n.vpro && n.ch >= perCh);
+  let fit = pool.filter(n => n.bays >= bays); if (!fit.length) fit = pool.filter(n => n.bays === Math.max(...pool.map(p => p.bays)));
+  const poeScore = n => n.poe >= perCams ? 0 : n.poe ? 1 : 2;
+  fit.sort((x,y) => poeScore(x)-poeScore(y) || x.price-y.price);
+  const nv = fit[0], notes = [tr('n_hdd', Math.ceil(tb))];
+  if (nv.poe < perCams) notes.push(tr('n_poe', perCams - nv.poe));
+  if (bays > nv.bays) notes.push(tr('n_days', days));
+  return {nv, units, notes};
+}
+
+/* ---------- pictures ---------- */
+const PIC = {
+  dome:`<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="8" width="100" height="8" rx="2" class="wall"/><path d="M28 16h64v8H28z" class="body"/><path d="M30 24a30 30 0 0 0 60 0z" class="glass"/><circle cx="60" cy="38" r="9" class="lens"/><circle cx="57" cy="35" r="2.5" class="hi"/></svg>`,
+  turret:`<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="10" y="8" width="100" height="8" rx="2" class="wall"/><path d="M34 16h52l-4 14H38z" class="body"/><circle cx="60" cy="46" r="20" class="body"/><path d="M40 40h40v4H40z" class="glass" opacity=".35"/><circle cx="60" cy="52" r="10" class="lens"/><circle cx="57" cy="49" r="3" class="hi"/></svg>`,
+  bullet:`<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="6" y="10" width="8" height="70" rx="2" class="wall"/><path d="M14 52h14l8-10h6v10" class="arm"/><rect x="34" y="28" width="66" height="26" rx="8" class="body"/><path d="M30 24h74l6 6H36z" class="body"/><rect x="96" y="31" width="10" height="20" rx="3" class="glass"/><circle cx="101" cy="41" r="6" class="lens"/><circle cx="99.5" cy="39.5" r="1.8" class="hi"/></svg>`,
+  any:`<svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="45" r="26" class="glass"/><path d="M48 46l8 8 16-18" class="tick"/></svg>`,
+};
+
+/* ---------- language ---------- */
+const I18N = {
+  en: {
+    tab_indoor:'1 · Indoor', tab_outdoor:'2 · Outdoor', tab_details:'3 · Details', tab_quote:'4 · Quotation', tab_preview:'5 · Preview',
+    total:'Total', refer:'Refer to Presales', lang_btn:'عربي', theme_dark:'Dark mode', theme_light:'Light mode',
+    q_dist_in:'How big is the area?', o_5in:['Small area','up to 5 m'], o_10in:['Large area','up to 10 m'], o_20in:['Hall / warehouse','up to 20 m'],
+    q_dist_out:'How far must it see?', o_5out:['Door / gate','up to 5 m'], o_10out:['Building side','up to 10 m'], o_20out:['Yard / parking','up to 20 m'], o_40out:['Long fence','up to 40 m'],
+    q_res:'Resolution', o_r2:['2 MP','Full HD 1080p'], o_r4:['4 MP','2K — sharper picture'], o_r5:['5 MP','3K'], o_r6:['6 MP','3K+ — fine detail'], o_r8:['8 MP','4K — best detail'],
+    q_night:'At night', o_dark:['Black & white is fine','sees in the dark'], o_color:['Need colour picture','full colour at night'],
+    q_tier:'Quality', o_economy:['Economy','best price'], o_pro:['Professional','best picture, smart alerts'],
+    q_shape:'Camera look', o_dome:['Dome','round, on the ceiling, discreet'], o_turret:['Turret','ball-shaped, ceiling or wall'], o_any:['No preference','best price'],
+    bullet_note:'Outdoor cameras are always the bullet type — weather-proof and clearly visible.',
+    how_many:'How many cameras?', selected:'Selected for you', each:'each', set_qty:'Set quantity', remove:'Remove',
+    type_n:(p,n) => (p === 'indoor' ? 'Indoor' : 'Outdoor') + ' cameras — type ' + n,
+    title_indoor:'Select indoor Cameras', title_outdoor:'Outdoor cameras',
+    intro:p => `Answer the questions and enter how many cameras. The tool selects the right model. No ${p} cameras needed? Leave the quantity at 0.`,
+    add_area:p => `+ Add another ${p} area with different needs`, cam_count:(n,p) => `<b>${n}</b> ${p} camera(s)`,
+    next_outdoor:'Next: outdoor cameras →', next_details:'Next: offer details →',
+    mp:n => `${n} MP picture`, shape_cam:{dome:'Dome camera', turret:'Turret camera', bullet:'Bullet camera'},
+    night_txt:{ir:'sees in the dark (black & white)', hybrid:'sees in the dark, switches to colour when someone moves', cv:'full colour at night', 'cv-hybrid':'full colour at night'},
+    smart:'smart alerts for people & vehicles',
+    line_indoor:'Indoor camera', line_outdoor:'Outdoor camera', line_rec:'Recorder',
+    keep_rec:'Keep recordings for:', days:d => `${d} days`, qty:n => `Qty ${n}`,
+    quotation:'Quotation', edit_details:'Edit details', customer:'Customer', prepared_by:'Prepared by', missing:'missing',
+    no_cams:'No cameras yet. Go to <b>Indoor</b> or <b>Outdoor</b> and enter how many cameras.', rec_back:'Add the recorder back',
+    subtotal:'Subtotal (excl. tax)', sales_tax:'Sales tax 16%', grand:'Total',
+    presales_t:'Please refer to the Presales team.',
+    presales_b:(x,l) => `This offer is ${x} JOD including tax, which is more than ${l} JOD. Offers above this value must be prepared by Presales, so the download is disabled.`,
+    preview_btn:'Preview the offer →', new_quote:'Start a new quotation', press_again:'Press again to clear everything',
+    details_h:'Offer details', details_p:'These appear on the offer (cover, contact reference, terms and signature page). Your own details are remembered for next time.',
+    your_details:'Your details', your_name:'Your name', your_email:'Your email', tel:'Telephone number', mobile:'Mobile',
+    customer_h:'Customer', cust_name:'Customer name', offer_title:'Offer title', segment:'Customer segment', date:'Date',
+    tc_h:'Terms and conditions', tc_p:'Fixed terms — printed on every offer.',
+    back_outdoor:'← Outdoor cameras', next_quote:'Next: quotation →',
+    back_quote:'← Back to quotation', check:'Check the offer, then download it.', dl_word:'Download Word', dl_pdf:'Download PDF', building:'Building the preview…',
+    pv_fail:'Could not build the preview — check the internet connection.',
+    t_add_first:'Add cameras first', t_over:l => `Offer is above ${l} JOD — please refer to the Presales team`, t_fill:'Please fill: ', t_email:'Please enter a valid email',
+    t_saved:'Saved ', t_cancel:'Download cancelled', t_cant:'Could not save the file here', t_prep_word:'Preparing the Word offer…', t_prep_pdf:'Preparing the PDF offer…',
+    t_lib:'A download tool did not load — check the internet connection', t_tpl:'Could not load the offer template', t_pdf_fail:'Could not build the PDF — check the internet connection',
+    n_hdd:n => `Needs about ${n} TB of hard disk (not included).`, n_poe:n => `${n} camera(s) need an extra PoE switch (not included).`,
+    n_days:d => `${d} days needs more disk than this recorder holds — choose fewer days.`,
+    p_indoor:'indoor', p_outdoor:'outdoor',
+    tab_start:'Start', w_h:'Build a CCTV offer in 5 steps',
+    w_p:'Answer a few simple questions about the customer site. The tool selects the right Hikvision IP cameras and recorder, prices them, and prepares the offer on the Umniah template.',
+    w_steps:[['Indoor cameras','For each indoor area: its size, the resolution, night vision, quality, camera look — and how many cameras.'],
+      ['Outdoor cameras','The same for outside areas such as gates, building sides, parking and fences.'],
+      ['Offer details','Your name and email, the customer name and the offer title.'],
+      ['Quotation','Check the items and totals. The recorder (NVR) is chosen automatically.'],
+      ['Preview & download','See the full offer, then download it as Word or PDF.']],
+    w_ready_h:'Before you start, have ready:',
+    w_ready:['The areas that need cameras — inside and outside — and roughly how many cameras each.','The customer name.','Offers above 2,000 JOD (including tax) are handled by the Presales team.'],
+    w_time:'Takes about 3 minutes.', w_start:'Start →',
+    back_indoor:'← Indoor cameras', back_details:'← Offer details',
+    z_title:'Are you sure the quantity is zero?', z_area:'This area will not be included in the offer.', z_step:p => `No quantity is entered for one or more ${p} areas, so they will not be in the offer.`, z_yes:'Yes, zero', z_no:'No, enter quantity',
+    tab_admin:'Admin', t_noaccess:'You have view-only access. Ask the admin to give you Contributor access to download offers.', t_logfail:'Could not record the offer — check the connection and try again.',
+    a_h:'Admin — offers report', a_p:'Every offer downloaded from the tool, by whom and when. Only you (the owner) and Editors see this page.', a_csv:'Download report (CSV)', a_reload:'Refresh',
+    a_period:'Period', a_all:'All time', a_today:'Today', a_month:'This month', a_30:'Last 30 days', a_person:'Person', a_everyone:'Everyone',
+    a_k_offers:'Offers', a_k_people:'People', a_k_sub:'Total excl. tax', a_k_grand:'Total incl. tax', a_by_person:'By person', a_all_offers:'All offers',
+    a_c_person:'Person', a_c_email:'Email', a_c_offers:'Offers', a_c_cams:'Cameras', a_c_last:'Last offer', a_c_date:'Date', a_c_customer:'Customer', a_c_title:'Offer title', a_c_files:'Files',
+    a_none:'No offers yet.', a_loading:'Loading offers…', a_slow:'The offers database is not answering yet — try Refresh.', a_fail:'Could not load the offers.', a_only:'Only the admin can open this page.',
+  },
+  ar: {
+    tab_indoor:'1 · داخلي', tab_outdoor:'2 · خارجي', tab_details:'3 · التفاصيل', tab_quote:'4 · عرض السعر', tab_preview:'5 · المعاينة',
+    total:'المجموع', refer:'يُحوَّل لفريق Presales', lang_btn:'English', theme_dark:'الوضع الداكن', theme_light:'الوضع الفاتح',
+    q_dist_in:'ما حجم المكان؟', o_5in:['منطقة صغيرة','حتى 5 م'], o_10in:['منطقة كبيرة','حتى 10 م'], o_20in:['قاعة / مستودع','حتى 20 م'],
+    q_dist_out:'إلى أي مسافة يجب أن ترى الكاميرا؟', o_5out:['باب / بوابة','حتى 5 م'], o_10out:['جانب المبنى','حتى 10 م'], o_20out:['ساحة / موقف سيارات','حتى 20 م'], o_40out:['سور طويل','حتى 40 م'],
+    q_res:'دقة الصورة', o_r2:['2 ميغابكسل','Full HD 1080p'], o_r4:['4 ميغابكسل','2K — صورة أوضح'], o_r5:['5 ميغابكسل','3K'], o_r6:['6 ميغابكسل','تفاصيل دقيقة'], o_r8:['8 ميغابكسل','4K — أعلى دقة'],
+    q_night:'في الليل', o_dark:['أبيض وأسود يكفي','رؤية في الظلام'], o_color:['صورة ملوّنة مطلوبة','ألوان كاملة ليلاً'],
+    q_tier:'الجودة', o_economy:['اقتصادي','أفضل سعر'], o_pro:['احترافي','أفضل صورة وتنبيهات ذكية'],
+    q_shape:'شكل الكاميرا', o_dome:['Dome (قبّة)','دائرية على السقف، غير لافتة'], o_turret:['Turret (كروية)','على السقف أو الحائط'], o_any:['بدون تفضيل','أفضل سعر'],
+    bullet_note:'الكاميرات الخارجية دائماً من نوع Bullet — مقاومة للطقس وواضحة للعيان.',
+    how_many:'كم كاميرا؟', selected:'الكاميرا المختارة لك', each:'للقطعة', set_qty:'حدّد الكمية', remove:'حذف',
+    type_n:(p,n) => (p === 'indoor' ? 'كاميرات داخلية' : 'كاميرات خارجية') + ' — نوع ' + n,
+    title_indoor:'اختر الكاميرات الداخلية', title_outdoor:'الكاميرات الخارجية',
+    intro:p => `أجب عن الأسئلة وأدخل عدد الكاميرات، والأداة تختار الموديل المناسب. إذا لا توجد حاجة لكاميرات ${p}، اترك العدد 0.`,
+    add_area:p => `+ إضافة منطقة ${p} أخرى باحتياجات مختلفة`, cam_count:(n,p) => `<b>${n}</b> كاميرا ${p}`,
+    next_outdoor:'التالي: الكاميرات الخارجية ←', next_details:'التالي: تفاصيل العرض ←',
+    mp:n => `صورة ${n} ميغابكسل`, shape_cam:{dome:'كاميرا Dome', turret:'كاميرا Turret', bullet:'كاميرا Bullet'},
+    night_txt:{ir:'رؤية ليلية (أبيض وأسود)', hybrid:'رؤية ليلية، وتتحول للألوان عند الحركة', cv:'ألوان كاملة ليلاً', 'cv-hybrid':'ألوان كاملة ليلاً'},
+    smart:'تنبيهات ذكية للأشخاص والمركبات',
+    line_indoor:'كاميرا داخلية', line_outdoor:'كاميرا خارجية', line_rec:'جهاز التسجيل (NVR)',
+    keep_rec:'مدة حفظ التسجيلات:', days:d => `${d} يوم`, qty:n => `الكمية ${n}`,
+    quotation:'عرض السعر', edit_details:'تعديل التفاصيل', customer:'الزبون', prepared_by:'إعداد', missing:'ناقص',
+    no_cams:'لا توجد كاميرات بعد. اذهب إلى <b>داخلي</b> أو <b>خارجي</b> وأدخل عدد الكاميرات.', rec_back:'إرجاع جهاز التسجيل',
+    subtotal:'المجموع قبل الضريبة', sales_tax:'ضريبة المبيعات 16%', grand:'المجموع الكلي',
+    presales_t:'يرجى تحويل العرض لفريق Presales.',
+    presales_b:(x,l) => `قيمة هذا العرض ${x} دينار شامل الضريبة، وهي أكثر من ${l} دينار. العروض فوق هذه القيمة يجهّزها فريق Presales، لذلك التنزيل غير متاح.`,
+    preview_btn:'معاينة العرض ←', new_quote:'بدء عرض جديد', press_again:'اضغط مرة أخرى لمسح كل شيء',
+    details_h:'تفاصيل العرض', details_p:'تظهر هذه البيانات على العرض (الغلاف، بيانات التواصل، الشروط وصفحة التوقيع). تُحفظ بياناتك للمرة القادمة. اكتبها بالإنجليزية لأن العرض بالإنجليزية.',
+    your_details:'بياناتك', your_name:'اسمك', your_email:'بريدك الإلكتروني', tel:'رقم الهاتف', mobile:'الموبايل',
+    customer_h:'الزبون', cust_name:'اسم الزبون', offer_title:'عنوان العرض', segment:'شريحة الزبون', date:'التاريخ',
+    tc_h:'الشروط والأحكام', tc_p:'شروط ثابتة تُطبع على كل عرض.',
+    back_outdoor:'→ الكاميرات الخارجية', next_quote:'التالي: عرض السعر ←',
+    back_quote:'→ رجوع لعرض السعر', check:'راجع العرض ثم نزّله.', dl_word:'تنزيل Word', dl_pdf:'تنزيل PDF', building:'جارٍ تجهيز المعاينة…',
+    pv_fail:'تعذّر تجهيز المعاينة — تأكد من الاتصال بالإنترنت.',
+    t_add_first:'أضف كاميرات أولاً', t_over:l => `قيمة العرض أكثر من ${l} دينار — يرجى تحويله لفريق Presales`, t_fill:'يرجى تعبئة: ', t_email:'يرجى إدخال بريد إلكتروني صحيح',
+    t_saved:'تم حفظ ', t_cancel:'تم إلغاء التنزيل', t_cant:'تعذّر حفظ الملف هنا', t_prep_word:'جارٍ تجهيز ملف Word…', t_prep_pdf:'جارٍ تجهيز ملف PDF…',
+    t_lib:'لم يتم تحميل أداة التنزيل — تأكد من الاتصال بالإنترنت', t_tpl:'تعذّر تحميل قالب العرض', t_pdf_fail:'تعذّر تجهيز ملف PDF — تأكد من الاتصال بالإنترنت',
+    n_hdd:n => `يحتاج تقريباً ${n} تيرابايت هارديسك (غير مشمول).`, n_poe:n => `${n} كاميرا تحتاج سويتش PoE إضافي (غير مشمول).`,
+    n_days:d => `${d} يوم تحتاج مساحة أكبر من سعة هذا الجهاز — اختر أياماً أقل.`,
+    p_indoor:'داخلية', p_outdoor:'خارجية',
+    tab_start:'البداية', w_h:'جهّز عرض كاميرات بخمس خطوات',
+    w_p:'أجب عن أسئلة بسيطة عن موقع الزبون، والأداة تختار كاميرات Hikvision IP وجهاز التسجيل المناسبين، وتسعّرها، وتجهّز العرض على قالب أمنية.',
+    w_steps:[['الكاميرات الداخلية','لكل منطقة داخلية: حجمها، دقة الصورة، الرؤية الليلية، الجودة، شكل الكاميرا — وعدد الكاميرات.'],
+      ['الكاميرات الخارجية','نفس الشيء للمناطق الخارجية مثل البوابات وجوانب المبنى ومواقف السيارات والأسوار.'],
+      ['تفاصيل العرض','اسمك وبريدك الإلكتروني، واسم الزبون، وعنوان العرض.'],
+      ['عرض السعر','راجع المنتجات والمجاميع. جهاز التسجيل (NVR) يُختار تلقائياً.'],
+      ['المعاينة والتنزيل','شاهد العرض كاملاً ثم نزّله Word أو PDF.']],
+    w_ready_h:'قبل أن تبدأ، جهّز:',
+    w_ready:['المناطق التي تحتاج كاميرات — داخلية وخارجية — وعدد الكاميرات التقريبي لكل منطقة.','اسم الزبون.','العروض فوق 2,000 دينار (شامل الضريبة) يتولاها فريق Presales.'],
+    w_time:'تستغرق حوالي 3 دقائق.', w_start:'ابدأ ←',
+    back_indoor:'→ الكاميرات الداخلية', back_details:'→ تفاصيل العرض',
+    z_title:'هل أنت متأكد أن الكمية صفر؟', z_area:'لن تُضاف هذه المنطقة إلى العرض.', z_step:p => `لم تُدخل كمية لمنطقة ${p} أو أكثر، ولن تُضاف إلى العرض.`, z_yes:'نعم، صفر', z_no:'لا، أدخل الكمية',
+    tab_admin:'الإدارة', t_noaccess:'صلاحيتك عرض فقط. اطلب من المسؤول صلاحية Contributor لتتمكن من تنزيل العروض.', t_logfail:'تعذّر تسجيل العرض — تأكد من الاتصال وحاول مرة أخرى.',
+    a_h:'الإدارة — تقرير العروض', a_p:'كل عرض تم تنزيله من الأداة، ومن نزّله ومتى. هذه الصفحة تظهر لك (المالك) وللـ Editors فقط.', a_csv:'تنزيل التقرير (CSV)', a_reload:'تحديث',
+    a_period:'الفترة', a_all:'كل الفترات', a_today:'اليوم', a_month:'هذا الشهر', a_30:'آخر 30 يوم', a_person:'الشخص', a_everyone:'الجميع',
+    a_k_offers:'عدد العروض', a_k_people:'عدد الأشخاص', a_k_sub:'المجموع قبل الضريبة', a_k_grand:'المجموع شامل الضريبة', a_by_person:'حسب الشخص', a_all_offers:'كل العروض',
+    a_c_person:'الشخص', a_c_email:'البريد', a_c_offers:'العروض', a_c_cams:'الكاميرات', a_c_last:'آخر عرض', a_c_date:'التاريخ', a_c_customer:'الزبون', a_c_title:'عنوان العرض', a_c_files:'الملفات',
+    a_none:'لا توجد عروض بعد.', a_loading:'جارٍ تحميل العروض…', a_slow:'قاعدة بيانات العروض لا تستجيب بعد — اضغط تحديث.', a_fail:'تعذّر تحميل العروض.', a_only:'هذه الصفحة للمسؤول فقط.',
+  },
+};
+let LANG = 'ar';
+try { const l = localStorage.getItem('cctvq.lang'); if (l === 'en' || l === 'ar') LANG = l; } catch(e){}
+const tr = (k, ...a) => { const v = I18N[LANG][k] ?? I18N.en[k]; return typeof v === 'function' ? v(...a) : v; };
+const applyLang = () => { document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr'; };
+applyLang();
+/* ---------- theme ---------- */
+let THEME = '';
+try { THEME = localStorage.getItem('cctvq.theme') || ''; } catch(e){}
+const isDark = () => { if (THEME) return THEME === 'dark'; const h = document.documentElement.dataset.theme; return h ? h === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+const applyTheme = () => { if (THEME) document.documentElement.dataset.mode = THEME; else delete document.documentElement.dataset.mode; };
+new MutationObserver(() => { if (THEME && document.documentElement.dataset.mode !== THEME) applyTheme(); if (typeof render === 'function' && $('#tools')) $('#tools').querySelector('[data-act=theme]') && (document.querySelector('[data-act=theme]').innerHTML = isDark() ? SUN : MOON); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme','data-mode']});
+applyTheme();
+
+/* ---------- questions ---------- */
+const QS = {
+  indoor: [
+    {k:'dist', q:'q_dist_in', o:[['5','o_5in'],['10','o_10in'],['20','o_20in']]},
+    {k:'res', q:'q_res', o:[['2','o_r2'],['4','o_r4'],['5','o_r5'],['6','o_r6'],['8','o_r8']]},
+    {k:'night', q:'q_night', o:[['dark','o_dark'],['color','o_color']]},
+    {k:'tier', q:'q_tier', o:[['economy','o_economy'],['pro','o_pro']]},
+    {k:'shape', q:'q_shape', pic:true, o:[['dome','o_dome'],['turret','o_turret'],['any','o_any']]},
+  ],
+  outdoor: [
+    {k:'dist', q:'q_dist_out', o:[['5','o_5out'],['10','o_10out'],['20','o_20out'],['40','o_40out']]},
+    {k:'res', q:'q_res', o:[['2','o_r2'],['4','o_r4'],['5','o_r5'],['6','o_r6'],['8','o_r8']]},
+    {k:'night', q:'q_night', o:[['dark','o_dark'],['color','o_color']]},
+    {k:'tier', q:'q_tier', o:[['economy','o_economy'],['pro','o_pro']]},
+  ],
+};
+const DEF = {indoor:{dist:'5',res:'4',night:'dark',tier:'economy',shape:'any'}, outdoor:{dist:'10',res:'4',night:'dark',tier:'economy',shape:'bullet'}};
+
+/* ---------- state ---------- */
+let uid = 1;
+const newGroup = p => ({id:uid++, a:{...DEF[p]}, qty:0});
+const blank = () => ({zeroOk:{}, tab:'start', groups:{indoor:[newGroup('indoor')], outdoor:[newGroup('outdoor')]}, other:[], days:30, recOn:true,
+  meta:{customer:'', project:'Video Surveillance Solution', date:today(), valid:7,
+  terms:''}});
+const FIXED_TERMS = ['All prices are in Jordanian dinars and subjected to Sales Tax (16%) if applicable.',
+  'This proposal shall be treated as one package and it is not subject for fragmentation.',
+  'The offer is valid for 7 days.',
+  'Delivery Period is 2-4 Weeks from receiving the PO for available items in stock',
+  'Payment Terms: 100% in advance from the PO issuance date',
+  'HDD are not included',
+  'This offer is supply only, installation is not included'];
+const SEGMENT = 'Umniah Enterprise & High Value Segment';
+const PRESALES_LIMIT = 2000;
+const overLimit = () => totals(lines()).grand > PRESALES_LIMIT;
+const ME_KEY = 'cctvq.me.v1';
+let ME = {name:'', email:'', phone:'+962 6 2002000', mobile:''};
+try { const m = JSON.parse(localStorage.getItem(ME_KEY)); if (m) ME = Object.assign(ME, m); } catch(e){}
+const saveMe = () => { try { localStorage.setItem(ME_KEY, JSON.stringify(ME)); } catch(e){} };
+const REQ = [['me','name','your_name'], ['me','email','your_email'], ['meta','customer','cust_name']];
+const missing = () => REQ.filter(([o,k]) => !String((o==='me' ? ME : S.meta)[k] || '').trim());
+const emailOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ME.email.trim());
+let S;
+// every visit starts a fresh quotation (only your own details, language and theme are remembered)
+try { localStorage.removeItem('cctvq.auto.v2'); } catch(e){}
+if (!S) S = blank();
+const save = () => {};
+const count = p => S.groups[p].reduce((s,g) => s + g.qty, 0);
+const camOf = (p, g) => matches(p, p === 'outdoor' ? {...g.a, shape:'bullet'} : g.a).list[0];
+
+function lines(){
+  const L = [];
+  for (const p of ['indoor','outdoor']) S.groups[p].forEach((g,i) => { if (g.qty > 0){ const c = camOf(p, g); L.push({key:'g'+g.id, kind:'cam', place:p, n: S.groups[p].length > 1 ? i+1 : 0, title:(p==='indoor' ? 'Indoor camera' : 'Outdoor camera') + (S.groups[p].length > 1 ? ' ' + (i+1) : ''), model:c.model, desc:camDesc(c), mp:c.mp, qty:g.qty, unit:c.price}); } });
+  const n = L.reduce((s,l) => s + l.qty, 0);
+  const R = pickNvr(n, L.map(l => [l.mp, l.qty]), S.days);
+  if (R && S.recOn) L.push({key:'rec', kind:'rec', title:'Recorder', model:R.nv.model, desc:nvrDesc(R.nv), qty:R.units, unit:R.nv.price, notes:R.notes});
+  for (const o of S.other) L.push({key:'x'+o.id, kind:'other', title:'Other item', model:o.code || '—', desc:o.desc, qty:o.qty, unit:o.price});
+  return L.map(l => ({...l, total: r3(l.unit * l.qty)}));
+}
+function totals(L){ const sub = r3(L.reduce((s,l) => s + l.total, 0)), tax = r3(sub*TAX); return {sub, tax, grand: r3(sub+tax)}; }
+
+/* ---------- views ---------- */
+const stepper = (k, q, big) => `<div class="qs ${big?'bigq':''}"><button data-act="q" data-k="${esc(k)}" data-v="-1" aria-label="-1">−</button><input type="number" min="0" data-f="q" data-k="${esc(k)}" value="${q}" aria-label="Quantity"><button data-act="q" data-k="${esc(k)}" data-v="1" aria-label="+1">+</button></div>`;
+const shapeOf = c => c.form.split(' ')[0].toLowerCase();
+function plain(c){
+  return [tr('mp', c.mp), tr('shape_cam')[shapeOf(c)], tr('night_txt')[c.night], c.smart ? tr('smart') : null].filter(Boolean).join(' · ');
+}
+const lineTitle = l => l.kind === 'rec' ? tr('line_rec') : tr(l.place === 'indoor' ? 'line_indoor' : 'line_outdoor') + (l.n ? ' ' + l.n : '');
+function viewGroup(p, g, i){
+  const a = g.a, c = camOf(p, g), many = S.groups[p].length > 1;
+  return `<section class="card">
+    ${many ? `<div class="gh"><h3>${tr('type_n', p, i+1)}</h3><button class="btn link" data-act="delg" data-p="${p}" data-i="${g.id}">${tr('remove')}</button></div>` : ''}
+    <div class="qgrid">${QS[p].map(q => `<div><div class="ql">${tr(q.q)}</div><div class="${q.pic?'pics':'opts'}">${q.o.map(([v,key]) => { const [t,s] = tr(key);
+      return `<button class="${q.pic?'pic':'opt'}" data-act="ans" data-p="${p}" data-i="${g.id}" data-k="${q.k}" data-v="${v}" aria-pressed="${a[q.k]===v}">${q.pic ? PIC[v] : ''}<b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</button>`; }).join('')}</div></div>`).join('')}
+      <div><div class="ql">${tr('how_many')}</div>${stepper('g'+g.id, g.qty, true)}</div></div>
+    <div class="pick ${g.qty ? '' : 'dim'}"><div class="pp0">${PIC[shapeOf(c)] || PIC.any}</div><div>${g.qty ? `<div class="ok"><i>✓</i>${tr('selected')}</div>` : `<div class="muted">${tr('selected')}</div>`}<div class="m" dir="ltr">${esc(c.model)}</div><div class="d">${esc(plain(c))}</div></div>
+      <div class="amt"><span class="muted"><span dir="ltr">${jod(c.price)} JOD</span> ${tr('each')}</span><b>${g.qty ? '<span dir="ltr">' + jod(r3(c.price*g.qty)) + ' JOD</span>' : tr('set_qty')}</b></div></div>
+  </section>`;
+}
+function viewStart(){
+  const steps = tr('w_steps');
+  return `<section class="card welcome"><h2>${tr('w_h')}</h2><p class="lead">${tr('w_p')}</p>
+    <ol class="wsteps">${steps.map(([h,p],i) => `<li><span class="wn">${i+1}</span><div><b>${esc(h)}</b><span>${esc(p)}</span></div></li>`).join('')}</ol>
+    <div class="wready"><b>${tr('w_ready_h')}</b><ul>${tr('w_ready').map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="sum"><span class="muted">${tr('w_time')}</span><button class="btn pri" data-act="tab" data-v="indoor">${tr('w_start')}</button></div></section>`;
+}
+function viewCams(p){
+  const pw = tr(p === 'indoor' ? 'p_indoor' : 'p_outdoor');
+  return `<h2>${tr(p==='indoor' ? 'title_indoor' : 'title_outdoor')}</h2>
+    <p class="muted" style="margin:0 0 16px">${tr('intro', pw)}</p>
+    ${S.groups[p].map((g,i) => viewGroup(p, g, i)).join('')}
+    <button class="btn" data-act="addg" data-p="${p}">${tr('add_area', pw)}</button>
+    <div class="sum"><span>${tr('cam_count', count(p), pw)}</span><span class="navb">${p === 'outdoor' ? `<button class="btn" data-act="tab" data-v="indoor">${tr('back_indoor')}</button>` : ''}<button class="btn pri" data-act="tab" data-v="${p==='indoor' ? 'outdoor' : 'details'}">${tr(p==='indoor' ? 'next_outdoor' : 'next_details')}</button></div>`;
+}
+function viewQuote(){
+  const L = lines(), T = totals(L), M = S.meta;
+  const row = l => `<div class="line"><div class="what"><b>${esc(lineTitle(l))}</b><div class="m" dir="ltr">${esc(l.model)}</div><div class="d" dir="ltr">${esc(l.desc)}</div>
+      ${l.kind==='rec' ? `<div class="muted" style="margin-top:6px">${tr('keep_rec')}</div><div class="days">${[7,14,30,60].map(d => `<button data-act="days" data-v="${d}" aria-pressed="${S.days===d}">${tr('days', d)}</button>`).join('')}</div>${l.notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}` : ''}</div>
+    ${l.kind==='rec' ? `<div class="qs"><span class="muted">${tr('qty', l.qty)}</span></div>` : stepper(l.key, l.qty)}
+    <div class="amt"><span class="muted">${jod(l.unit)} ${tr('each')}</span><b>${jod(l.total)}</b></div>
+    <div class="acts"><button class="btn link" data-act="del" data-k="${esc(l.key)}">${tr('remove')}</button></div></div>`;
+  return `<section class="card"><div class="gh"><h2>${tr('quotation')}</h2><button class="btn link" data-act="tab" data-v="details">${tr('edit_details')}</button></div>
+    <div class="who"><span><span class="muted">${tr('customer')}</span><b>${esc(M.customer) || `<span class="note">${tr('missing')}</span>`}</b></span><span><span class="muted">${tr('prepared_by')}</span><b>${esc(ME.name) || `<span class="note">${tr('missing')}</span>`}</b></span></div></section>
+  <section class="card">
+    ${L.length ? L.map(row).join('') : `<div class="empty">${tr('no_cams')}</div>`}
+    ${!S.recOn && L.length ? `<button class="btn link" data-act="recon">${tr('rec_back')}</button>` : ''}
+    ${L.length ? `<div class="totals"><div><span>${tr('subtotal')}</span><span><span dir="ltr">${jod(T.sub)} JOD</span></span></div><div><span>${tr('sales_tax')}</span><span><span dir="ltr">${jod(T.tax)} JOD</span></span></div><div class="g"><span>${tr('grand')}</span><span><span dir="ltr">${jod(T.grand)} JOD</span></span></div></div>
+    ${T.grand > PRESALES_LIMIT ? `<div class="presales" role="alert"><b>${tr('presales_t')}</b><span>${tr('presales_b', jod(T.grand), jod(PRESALES_LIMIT))}</span></div>`
+    : `<div class="row" style="justify-content:flex-end"><button class="btn pri" data-act="tab" data-v="preview">${tr('preview_btn')}</button></div>`}` : ''}
+  </section>
+  <div class="sum"><button class="btn" data-act="tab" data-v="details">${tr('back_details')}</button>${L.length ? `<button class="btn link" data-act="reset">${tr('new_quote')}</button>` : ''}</div>`;
+}
+const fld = (o, k, label, type, req, ph) => { const v = (o==='me' ? ME : S.meta)[k]; const bad = req && S.tried && !String(v||'').trim();
+  return `<label class="f"><span>${label}${req ? ' <span class="req">*</span>' : ''}</span><input type="${type||'text'}" data-f="${o}" data-k="${k}" value="${esc(v)}" ${ph ? `placeholder="${esc(ph)}"` : ''} class="${bad ? 'missing' : ''}" dir="${type==='email' || type==='tel' ? 'ltr' : 'auto'}"></label>`; };
+function viewDetails(){
+  return `<h2>${tr('details_h')}</h2><p class="muted" style="margin:0 0 16px">${tr('details_p')}</p>
+  <section class="card"><h3>${tr('your_details')}</h3><div class="g2" style="margin-top:10px">
+    ${fld('me','name',tr('your_name'),'text',true,'e.g. Ahmad Saleh')}${fld('me','email',tr('your_email'),'email',true,'name@company.com')}${fld('me','phone',tr('tel'),'tel',false)}${fld('me','mobile',tr('mobile'),'tel',false,'+9627…')}</div></section>
+  <section class="card"><h3>${tr('customer_h')}</h3><div class="g2" style="margin-top:10px">
+    ${fld('meta','customer',tr('cust_name'),'text',true,'Company or person')}${fld('meta','project',tr('offer_title'),'text',false,'e.g. Video Surveillance Solution')}<label class="f"><span>${tr('segment')}</span><div class="fixed" dir="ltr">${esc(SEGMENT)}</div></label>
+    ${fld('meta','date',tr('date'),'date',false)}</div></section>
+  <section class="card"><h3>${tr('tc_h')}</h3><p class="muted" style="margin:4px 0 10px">${tr('tc_p')}</p>
+    <ul class="terms" dir="ltr">${FIXED_TERMS.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>
+  <div class="sum"><button class="btn" data-act="tab" data-v="outdoor">${tr('back_outdoor')}</button><button class="btn pri" data-act="tab" data-v="quote">${tr('next_quote')}</button></div>`;
+}
+const SUN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function render(){
+  const tabs = [['start', null], ['indoor', count('indoor')], ['outdoor', count('outdoor')], ['details', null], ['quote', null], ['preview', null]].concat(IS_ADMIN ? [['admin', null]] : []);
+  $('#tabs').innerHTML = tabs.map(([v,n]) => `<button data-act="tab" data-v="${v}" aria-current="${S.tab===v}">${tr('tab_' + v)}${n ? ` <span class="cnt">${n}</span>` : ''}</button>`).join('');
+  $('#tools').innerHTML = `<button class="tbtn" data-act="lang" lang="${LANG === 'ar' ? 'en' : 'ar'}">${tr('lang_btn')}</button><button class="tbtn" data-act="theme" aria-label="${tr(isDark() ? 'theme_light' : 'theme_dark')}" title="${tr(isDark() ? 'theme_light' : 'theme_dark')}">${isDark() ? SUN : MOON}</button>`;
+  $('#app').innerHTML = S.tab === 'start' ? viewStart() : S.tab === 'admin' ? viewAdmin() : S.tab === 'preview' ? viewPreview() : S.tab === 'quote' ? viewQuote() : S.tab === 'details' ? viewDetails() : viewCams(S.tab);
+  if (S.tab === 'preview') buildPreview();
+  const HL = lines();
+  $('#hdrTot').innerHTML = HL.length ? `${tr('total')} <b dir="ltr">${jod(totals(HL).grand)} JOD</b>` + (overLimit() ? ` <span class="over">${tr('refer')}</span>` : '') : '';
+  save();
+}
+function ready(){
+  if (!lines().length){ S.tab = 'quote'; render(); toast(tr('t_add_first')); return false; }
+  if (overLimit()){ S.tab = 'quote'; render(); window.scrollTo({top: document.body.scrollHeight}); toast(tr('t_over', PRESALES_LIMIT)); return false; }
+  const m = missing();
+  if (m.length || !emailOk()){ S.tried = true; S.tab = 'details'; render(); window.scrollTo({top:0}); toast(m.length ? tr('t_fill') + m.map(x => tr(x[2])).join(LANG === 'ar' ? '، ' : ', ') : tr('t_email')); return false; }
+  return true;
+}
+function viewPreview(){
+  return `<div class="pvbar"><button class="btn" data-act="tab" data-v="quote">${tr('back_quote')}</button><span class="muted">${tr('check')}</span>
+    <span class="dl"><button class="btn pri" data-act="docx">${tr('dl_word')}</button><button class="btn pri" data-act="pdf">${tr('dl_pdf')}</button><button class="btn" data-act="xlsx">Excel</button></span></div>
+    ${window.claude && CAN_WRITE === false ? `<div class="presales" role="alert"><b>${tr('t_noaccess')}</b></div>` : ''}
+    <div id="pv" class="pv" dir="ltr"><div class="empty">${tr('building')}</div></div>
+    <div class="sum"><button class="btn" data-act="tab" data-v="quote">${tr('back_quote')}</button></div>`;
+}
+let pvRun = 0;
+async function buildPreview(){
+  const run = ++pvRun, box = $('#pv');
+  try {
+    const host = document.createElement('div');
+    await renderOfferPdf(offerData(snapshot()), 'offer/', host);
+    if (run !== pvRun || !document.body.contains(box)) return;
+    box.innerHTML = ''; box.appendChild(host);
+    const fit = () => { box.style.setProperty('--z', Math.min(1, box.clientWidth / 910)); };
+    fit(); new ResizeObserver(fit).observe(box);
+  } catch(e){ if (document.body.contains(box)) box.innerHTML = `<div class="empty">${tr('pv_fail')}</div>`; }
+}
+let ZERO_CB = null;
+function askZero(body, cb){
+  ZERO_CB = cb; const m = $('#modal');
+  m.innerHTML = `<div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="zt"><h3 id="zt">${tr('z_title')}</h3><p>${esc(body)}</p><div class="row"><button class="btn" data-act="zno">${tr('z_no')}</button><button class="btn pri" data-act="zyes">${tr('z_yes')}</button></div></div>`;
+  m.hidden = false; m.querySelector('[data-act=zno]').focus();
+}
+function closeZero(){ ZERO_CB = null; const m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeZero(); });
+const zeroChanged = (k, ok) => { const g = k[0] === 'g' && [...S.groups.indoor, ...S.groups.outdoor].find(x => 'g' + x.id === k); if (g) S.zeroOk[S.groups.indoor.includes(g) ? 'indoor' : 'outdoor'] = !!ok; };
+const rerender = () => { const y = window.scrollY; render(); window.scrollTo({top:y}); };
+let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800); }
+
+/* ---------- events ---------- */
+const grp = id => [...S.groups.indoor, ...S.groups.outdoor].find(g => g.id === +id);
+function setQty(k, q){
+  q = Math.max(0, Math.round(+q || 0));
+  if (k[0] === 'x'){ const o = S.other.find(i => 'x'+i.id === k); if (o) o.qty = Math.max(1, q); return; }
+  const g = grp(k.slice(1)); if (g) g.qty = q;
+}
+const getQty = k => k[0]==='x' ? (S.other.find(i => 'x'+i.id === k)?.qty || 0) : (grp(k.slice(1))?.qty || 0);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const d = b.dataset; let top = false;
+  switch (d.act){
+    case 'tab': {
+      if (d.v === S.tab) return;
+      const ORD = ['start','indoor','outdoor','details','quote','preview','admin'], fwd = ORD.indexOf(d.v) > ORD.indexOf(S.tab);
+      const zg = fwd && (S.tab === 'indoor' || S.tab === 'outdoor') && !S.zeroOk[S.tab] ? S.groups[S.tab].filter(g => !g.qty) : [];
+      if (zg.length){ const p = S.tab; askZero(tr('z_step', tr(p === 'indoor' ? 'p_indoor' : 'p_outdoor')), () => { S.zeroOk[p] = true; b.click(); }); return; }
+      if (d.v === 'preview' && !ready()) return; S.tab = d.v; top = true; break; }
+    case 'zyes': { const f = ZERO_CB; closeZero(); if (f) f(); return; }
+    case 'zno': closeZero(); return;
+    case 'lang': LANG = LANG === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('cctvq.lang', LANG); } catch(e){} applyLang(); break;
+    case 'theme': THEME = isDark() ? 'light' : 'dark'; try { localStorage.setItem('cctvq.theme', THEME); } catch(e){} applyTheme(); break;
+    case 'ans': grp(d.i).a[d.k] = d.v; break;
+    case 'addg': S.groups[d.p].push(newGroup(d.p)); break;
+    case 'delg': S.groups[d.p] = S.groups[d.p].filter(g => g.id !== +d.i); break;
+    case 'q': { const cur = getQty(d.k), nv = Math.max(0, cur + +d.v);
+      if (nv === 0 && cur > 0 && d.k[0] === 'g'){ askZero(tr('z_area'), () => { setQty(d.k, 0); zeroChanged(d.k, true); rerender(); }); return; }
+      setQty(d.k, nv); zeroChanged(d.k); break; }
+    case 'del': if (d.k === 'rec') S.recOn = false; else if (d.k[0]==='x') S.other = S.other.filter(i => 'x'+i.id !== d.k); else setQty(d.k, 0); break;
+    case 'recon': S.recOn = true; break;
+    case 'days': S.days = +d.v; break;
+    case 'docx': case 'pdf': case 'xlsx':
+      if (S.tab !== 'preview' || !ready()) return;
+      download(d.act); return;
+    case 'admreload': ADM = null; render(); return;
+    case 'admcsv': if (ADM) admCsv(); return;
+    case 'admdl': { const o = ADM && ADM.offers.find(x => x.id === d.id && x.uid === d.u); if (o) (d.f === 'pdf' ? exportPdf : exportDocx)(o); return; }
+    case 'reset': if (!b.dataset.armed){ b.dataset.armed = 1; b.textContent = tr('press_again'); return; } { S = blank(); } top = true; break;
+    default: return;
+  }
+  const y = window.scrollY; render(); window.scrollTo({top: top ? 0 : y});
+});
+document.addEventListener('input', e => { const t = e.target, d = t.dataset;
+  if (d.f==='meta'){ S.meta[d.k] = d.k==='valid' ? Math.max(1, Math.round(+t.value||30)) : t.value; save(); }
+  else if (d.f==='me'){ ME[d.k] = t.value; saveMe(); }
+  if ((d.f==='meta' || d.f==='me') && t.value.trim()) t.classList.remove('missing'); });
+document.addEventListener('change', e => { const t = e.target, d = t.dataset;
+  if (d.f === 'admperiod' && ADM){ ADM.f.period = t.value; render(); return; }
+  if (d.f === 'admwho' && ADM){ ADM.f.who = t.value; render(); return; } if (d.f==='q'){ const cur = getQty(d.k), nv = Math.max(0, Math.round(+t.value || 0));
+    if (nv === 0 && cur > 0 && d.k[0] === 'g'){ t.value = cur; askZero(tr('z_area'), () => { setQty(d.k, 0); zeroChanged(d.k, true); rerender(); }); return; }
+    setQty(d.k, t.value); zeroChanged(d.k); rerender(); } });
+
+/* ---------- exports ---------- */
+let dlP = null;
+async function saveFile(name, blob){
+  if (!dlP) dlP = (window.claude && window.claude.use) ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+  const dl = await dlP;
+  if (dl){ try { await dl.save({filename:name, data:blob}); toast(tr('t_saved') + name); } catch(err){ toast(err && err.code==='declined' ? tr('t_cancel') : tr('t_cant')); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+const validUntil = () => { const d = new Date(S.meta.date || today()); d.setDate(d.getDate() + 7); return d.toISOString().slice(0,10); };
+const fileBase = () => (String(S.meta.customer).trim() + ' - ' + String(S.meta.project || 'Video Surveillance Solution').trim() + ' - Financial Proposal').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+const outDesc = l => (l.kind==='cam' ? l.title + ' — ' : '') + l.desc;
+const noteList = () => FIXED_TERMS.slice();
+
+/* ---------- Word offer from the company template ---------- */
+const SNIP = {"row": "\u003cw:tr w:rsidR=\"00E767E4\" w:rsidRPr=\"009C6A37\" w:rsidTr=\"00E767E4\">\u003cw:trPr>\u003cw:cantSplit/>\u003c/w:trPr>\u003cw:tc>\u003cw:tcPr>\u003cw:tcW w:w=\"404\" w:type=\"pct\"/>\u003cw:tcBorders>\u003cw:top w:val=\"nil\"/>\u003cw:left w:val=\"single\" w:sz=\"8\" w:space=\"0\" w:color=\"auto\"/>\u003cw:bottom w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/>\u003cw:right w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/>\u003c/w:tcBorders>\u003cw:vAlign w:val=\"center\"/>\u003c/w:tcPr>\u003cw:p w:rsidR=\"00E767E4\" w:rsidRPr=\"009C6A37\" w:rsidRDefault=\"00E767E4\" w:rsidP=\"00E767E4\">\u003cw:pPr>\u003cw:spacing w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>\u003cw:jc w:val=\"center\"/>\u003cw:rPr>\u003cw:color w:val=\"000000\"/>\u003c/w:rPr>\u003c/w:pPr>\u003cw:r>\u003cw:t>{{NO}}\u003c/w:t>\u003c/w:r>\u003c/w:p>\u003c/w:tc>\u003cw:tc>\u003cw:tcPr>\u003cw:tcW w:w=\"2223\" w:type=\"pct\"/>\u003cw:tcBorders>\u003cw:top w:val=\"nil\"/>\u003cw:left w:val=\"nil\"/>\u003cw:bottom w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/>\u003cw:right w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/>\u003c/w:tcBorders>\u003cw:vAlign w:val=\"center\"/>\u003c/w:tcPr>\u003cw:p w:rsidR=\"00E767E4\" w:rsidRPr=\"009C6A37\" w:rsidRDefault=\"00E767E4\" w:rsidP=\"00E767E4\">\u003cw:pPr>\u003cw:spacing w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>\u003cw:rPr>\u003cw:color w:val=\"000000\"/>\u003c/w:rPr>\u003c/w:pPr>\u003cw:r>\u003cw:t xml:space=\"preserve\">{{DESC}}\u003c/w:t>\u003c/w:r>\u003c/w:p>\u003c/w:tc>\u003cw:tc>\u003cw:tcPr>\u003cw:tcW w:w=\"732\" w:type=\"pct\"/>\u003cw:tcBorders>\u003cw:top w:val=\"nil\"/>\u003cw:left w:val=\"nil\"/>\u003cw:bottom w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/>\u003cw:right w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/>\u003c/w:tcBorders>\u003cw:vAlign w:val=\"center\"/>\u003c/w:tcPr>\u003cw:p w:rsidR=\"00E767E4\" w:rsidRPr=\"009C6A37\" w:rsidRDefault=\"00E767E4\" w:rsidP=\"00E767E4\">\u003cw:pPr>\u003cw:spacing w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>\u003cw:jc w:val=\"center\"/>\u003cw:rPr>\u003cw:color w:val=\"000000\"/>\u003c/w:rPr>\u003c/w:pPr>\u003cw:r>\u003cw:t>{{QTY}}\u003c/w:t>\u003c/w:r>\u003c/w:p>\u003c/w:tc>\u003cw:tc>\u003cw:tcPr>\u003cw:tcW w:w=\"850\" w:type=\"pct\"/>\u003cw:tcBorders>\u003cw:top w:val=\"nil\"/>\u003cw:left w:val=\"nil\"/>\u003cw:bottom w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/>\u003cw:right w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/>\u003c/w:tcBorders>\u003cw:noWrap/>\u003cw:vAlign w:val=\"center\"/>\u003c/w:tcPr>\u003cw:p w:rsidR=\"00E767E4\" w:rsidRPr=\"009C6A37\" w:rsidRDefault=\"00E767E4\" w:rsidP=\"00E767E4\">\u003cw:pPr>\u003cw:spacing w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>\u003cw:jc w:val=\"center\"/>\u003cw:rPr>\u003cw:color w:val=\"000000\"/>\u003c/w:rPr>\u003c/w:pPr>\u003cw:r>\u003cw:t>{{PRICE}}\u003c/w:t>\u003c/w:r>\u003c/w:p>\u003c/w:tc>\u003cw:tc>\u003cw:tcPr>\u003cw:tcW w:w=\"791\" w:type=\"pct\"/>\u003cw:tcBorders>\u003cw:top w:val=\"nil\"/>\u003cw:left w:val=\"nil\"/>\u003cw:bottom w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/>\u003cw:right w:val=\"single\" w:sz=\"8\" w:space=\"0\" w:color=\"auto\"/>\u003c/w:tcBorders>\u003cw:noWrap/>\u003cw:vAlign w:val=\"center\"/>\u003c/w:tcPr>\u003cw:p w:rsidR=\"00E767E4\" w:rsidRPr=\"009C6A37\" w:rsidRDefault=\"00E767E4\" w:rsidP=\"00E767E4\">\u003cw:pPr>\u003cw:spacing w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>\u003cw:jc w:val=\"center\"/>\u003cw:rPr>\u003cw:color w:val=\"000000\"/>\u003c/w:rPr>\u003c/w:pPr>\u003cw:r>\u003cw:t>{{TOTAL}}\u003c/w:t>\u003c/w:r>\u003c/w:p>\u003c/w:tc>\u003c/w:tr>", "term": "\u003cw:p w:rsidR=\"00105744\" w:rsidRDefault=\"00105744\" w:rsidP=\"009B2D0E\">\u003cw:pPr>\u003cw:numPr>\u003cw:ilvl w:val=\"0\"/>\u003cw:numId w:val=\"47\"/>\u003c/w:numPr>\u003cw:spacing w:after=\"0\" w:line=\"240\" w:lineRule=\"auto\"/>\u003cw:rPr>\u003cw:noProof/>\u003cw:color w:val=\"202945\"/>\u003cw:kern w:val=\"24\"/>\u003cw:sz w:val=\"20\"/>\u003cw:szCs w:val=\"20\"/>\u003cw:lang w:eastAsia=\"ar-SA\"/>\u003c/w:rPr>\u003c/w:pPr>\u003cw:r>\u003cw:rPr>\u003cw:noProof/>\u003cw:color w:val=\"202945\"/>\u003cw:kern w:val=\"24\"/>\u003cw:sz w:val=\"20\"/>\u003cw:szCs w:val=\"20\"/>\u003cw:lang w:eastAsia=\"ar-SA\"/>\u003c/w:rPr>\u003cw:t xml:space=\"preserve\">{{TERM}}\u003c/w:t>\u003c/w:r>\u003c/w:p>"};
+const xesc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fillT = (tpl, map) => tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => k in map ? map[k] : m);
+const longDate = iso => { const [y,m,d] = (iso || today()).split('-').map(Number); return ['January','February','March','April','May','June','July','August','September','October','November','December'][m-1] + ' ' + d + ', ' + y; };
+/* ---------- PDF offer on the company template (page images + live text) ---------- */
+const PDF_W = 910, PDF_H = 1287;           // layout units = template rendered at 110 dpi
+const PDF_CSS = `
+.pp{direction:ltr;text-align:left;position:relative;width:${PDF_W}px;height:${PDF_H}px;background:#fff;color:#000;overflow:hidden;font-family:Carlito,Calibri,"Noto Sans Arabic",Arial,sans-serif;font-size:16.8px;line-height:1.2}
+.pp>img.bg{position:absolute;left:0;top:0;width:${PDF_W}px;height:${PDF_H}px}
+.pp .abs{position:absolute}
+.pp .pn{position:absolute;right:213px;top:1229px;font-size:16.8px;white-space:nowrap}
+.pp .cov{position:absolute;left:110px;width:690px;top:333px;text-align:center}
+.pp .cov .fo{font-size:42.8px;font-weight:700;color:#202945;letter-spacing:1.5px;line-height:1.2}
+.pp .cov .ti{font-size:42.8px;font-weight:700;line-height:56px;margin-top:12px}
+.pp .cov .for{font-size:21.4px;line-height:1.2;margin-top:19px}
+.pp .cov .cu{font-size:42.8px;font-weight:700;line-height:1.25;margin-top:14px}
+.pp .cov .cu[dir=rtl]{font-family:Arial,"Noto Sans Arabic",sans-serif;font-size:46px}
+.pp .cov .low{position:absolute;left:110px;width:690px;text-align:center;font-size:16.8px}
+.pp .toc{position:absolute;left:110px;width:688px;font-size:18.3px}
+.pp .toc .r{display:flex;align-items:baseline;height:30px}
+.pp .toc .r.l2{padding-left:17px}
+.pp .toc .ld{flex:1;overflow:hidden;white-space:nowrap;margin:0 2px;letter-spacing:.5px}
+.pp .h2{position:absolute;left:110px;width:690px;font-size:19.9px;font-weight:700;color:#333e48}
+.pp table{position:absolute;left:110px;width:690px;border-collapse:collapse;border:2px solid #000;font-size:16.8px;line-height:20.6px}
+.pp th{text-align:center;background:#002060;color:#fff;font-weight:700;border:1px solid #000;padding:0 6px 1px}
+.pp td{border:1px solid #000;padding:0 6px;vertical-align:middle;text-align:center}
+.pp td.d{text-align:left}
+.pp tr.t td{font-weight:700}.pp tr.t.n td:first-child{font-weight:400}
+.pp ul.tc{position:absolute;left:110px;width:690px;top:168px;margin:0;padding:0 0 0 76px;font-size:15.3px;line-height:17px;color:#202945}
+.pp ul.tc li{padding-left:6px}
+.pp .sig{position:absolute;left:110px;width:688px;top:176px;text-align:justify;line-height:23.8px}
+.pp .sgb{position:absolute;left:110px;top:372px;font-weight:700}
+`;
+function pdfPages(d){
+  // d: {title, customer, segment, date, owner:{name,phone,mobile,email}, rows:[{desc,qty,price,total}], sub, tax, grand, terms:[...]}
+  const h = esc, ar = s => /[؀-ۿ]/.test(s) ? ' dir="rtl"' : '';
+  const pages = [];
+  const page = (bg, body) => pages.push({bg, body});
+  // 1 cover
+  page('cover.jpg', `<div class="cov"><div class="fo">Financial Offer</div><div class="ti">${h(d.title)}</div><div class="for">for</div><div class="cu"${ar(d.customer)}>${h(d.customer)}</div></div>
+    <div class="cov low" style="top:769px">${h(d.segment)}</div><div class="cov low" style="top:803px">Hashemite Kingdom of Jordan</div><div class="cov low" style="top:860px">${h(d.date)}</div>`);
+  // 2 confidentiality + contact reference
+  const o = d.owner;
+  page('conf.jpg', [o.name, o.phone, o.mobile].map((v,i) => `<div class="abs" style="left:440px;top:${[825,860,894][i]}px">${h(v)}</div>`).join('') +
+    `<div class="abs" style="left:440px;top:929px;color:#0563c1;text-decoration:underline">${h(o.email)}</div>`);
+  // 3 table of contents (filled after we know the financial page count)
+  pages.push(null);
+  // 4, 5 company profile
+  page('p4.jpg', ''); page('p5.jpg', '');
+  return {pages, d};
+}
+function tableHtml(rows, withTotals, d, top){
+  return `<table style="top:${top}px"><colgroup><col style="width:8.1%"><col style="width:44.5%"><col style="width:14.6%"><col style="width:17%"><col style="width:15.8%"></colgroup>
+    <thead><tr><th>No.</th><th>Description</th><th style="text-align:right">Qty</th><th style="text-align:left">Price/unit</th><th style="text-align:left">Total</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${r.no}</td><td class="d">${esc(r.desc)}</td><td>${r.qty}</td><td>${r.price}</td><td>${r.total}</td></tr>`).join('')}
+    ${withTotals ? `<tr class="t"><td colspan="4">Total excluding sales tax</td><td>${d.sub}</td></tr><tr class="t n"><td colspan="4">Sales tax (16%)</td><td style="font-weight:400">${d.tax}</td></tr><tr class="t"><td colspan="4">Total including sales tax</td><td>${d.grand}</td></tr>` : ''}
+    </tbody></table>`;
+}
+async function renderOfferPdf(d, assetBase, target){
+  const host = target || document.createElement('div');
+  if (!target) host.style.cssText = 'position:fixed;left:-20000px;top:0;width:' + PDF_W + 'px';
+  host.innerHTML = '<style>' + PDF_CSS + '</style>';
+  if (!target) document.body.appendChild(host);
+  const mk = (bg, body) => { const p = document.createElement('div'); p.className = 'pp'; p.innerHTML = `<img class="bg" src="${assetBase}${bg}" alt="">${body}<div class="pn"></div>`; host.appendChild(p); return p; };
+  try {
+    const {pages} = pdfPages(d);
+    // financial pages: fill rows until the table would pass the bottom margin
+    const rows = d.rows.map((r,i) => ({...r, no: i+1}));
+    const fin = []; let i = 0;
+    while (i < rows.length || !fin.length){
+      const first = !fin.length, top = first ? 225 : 128;
+      const p = mk(first ? 'fin1.jpg' : 'blank.jpg', first ? `<div class="h2" style="top:180px">${esc(d.title)}</div>` : '');
+      let take = 0, ok = 0;
+      for (let n = 1; i + n <= rows.length; n++){
+        const last = i + n === rows.length;
+        p.querySelector('table')?.remove();
+        p.insertAdjacentHTML('beforeend', tableHtml(rows.slice(i, i+n), last, d, top));
+        if (top + p.querySelector('table').offsetHeight > 1165){ break; }
+        ok = n;
+      }
+      take = Math.max(ok, 1);
+      p.querySelector('table')?.remove();
+      p.insertAdjacentHTML('beforeend', tableHtml(rows.slice(i, i+take), i + take >= rows.length, d, top));
+      fin.push(p); i += take;
+      if (!rows.length) break;
+    }
+    const finStart = 6, termsPage = finStart + fin.length, signPage = termsPage + 1, total = signPage + 1;
+    // build every page in order
+    const out = [];
+    out.push(mk(pages[0].bg, pages[0].body), mk(pages[1].bg, pages[1].body));
+    const lead = '.'.repeat(400);
+    const toc = [[d.title, finStart, 'l2', 360], ['Terms and Conditions', termsPage, 'l2', 391], ['Customer Signature and Acknowledgment', signPage, '', 421]];
+    out.push(mk('toc.jpg', toc.map(([t,n,l,y]) => `<div class="toc" style="top:${y - 3}px"><div class="r ${l}"><span>${esc(t)}</span><span class="ld">${lead}</span><span>${n}</span></div></div>`).join('')));
+    out.push(mk('p4.jpg', ''), mk('p5.jpg', ''));
+    fin.forEach(p => { host.appendChild(p); out.push(p); });
+    out.push(mk('terms.jpg', `<ul class="tc">${d.terms.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`));
+    const cu = `<b${/[؀-ۿ]/.test(d.customer) ? ' dir="rtl"' : ''}>${esc(d.customer)}</b>`;
+    out.push(mk('sign.jpg', `<div class="sig">I/We the undersigned as the authorized signatory person/persons on behalf ${cu} acknowledges, declares and undertakes that all the terms of this proposal is accepted and confirmed as well as found to be in accordance with our requirements. In addition, we agree with conditions stated in the Public Telecommunication Data Communication Services Subscription Contract signed with <b>Al Bahrainia Al Urdunia Lil Taknia Wa Alitisalat “Umniah”</b>, hereby we are obliged to comply with all such terms and conditions.</div>
+      <div class="sgb">Signed by ${cu}:</div>`));
+    out.push(mk('close.jpg', ''));
+    out.forEach((p, k) => { const pn = p.querySelector('.pn'); if (k === 0) pn.remove(); else pn.innerHTML = `Page <b>${k+1}</b> of <b>${out.length}</b>`; });
+    await Promise.all([...host.querySelectorAll('img')].map(im => im.complete && im.naturalWidth ? 0 : new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('image')); })));
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    if (target) return out;
+    const doc = new jspdf.jsPDF({unit:'pt', format:'a4', compress:true});
+    for (let k = 0; k < out.length; k++){
+      const c = await html2canvas(out[k], {scale:1.5, backgroundColor:'#ffffff', logging:false, useCORS:true});
+      if (k) doc.addPage();
+      doc.addImage(c.toDataURL('image/jpeg', 0.86), 'JPEG', 0, 0, 595.28, 841.89, undefined, 'FAST');
+    }
+    return doc.output('blob');
+  } finally { if (!target) host.remove(); }
+}
+
+/* ---------- offer snapshot: everything an offer file needs, saved to the log as-is ---------- */
+function snapshot(){
+  const L = lines(), T = totals(L), M = S.meta;
+  return {title: String(M.project || 'Video Surveillance Solution').trim(), customer: String(M.customer).trim(), date: M.date || today(),
+    owner: {name: ME.name.trim(), phone: ME.phone.trim(), mobile: ME.mobile.trim(), email: ME.email.trim()},
+    items: L.map(l => ({model: l.model, desc: l.kind === 'other' ? l.desc : 'Hikvision ' + l.model + ' ' + l.desc, qty: l.qty, unit: l.unit, total: l.total, kind: l.kind})),
+    sub: T.sub, tax: T.tax, grand: T.grand, terms: noteList()};
+}
+const offerName = s => (s.customer + ' - ' + s.title + ' - Financial Proposal').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+async function exportDocx(s){
+  if (!window.JSZip){ toast(tr('t_lib')); return false; }
+  toast(tr('t_prep_word'));
+  let buf; try { const r = await fetch('template.b64.txt'); if (!r.ok) throw 0; buf = (await r.text()).trim(); } catch(e){ toast(tr('t_tpl')); return false; }
+  const zip = await JSZip.loadAsync(buf, {base64:true, createFolders:false});
+  const rows = s.items.map((l,i) => fillT(SNIP.row, {NO: i+1, DESC: xesc(l.desc), QTY: l.qty, PRICE: jod(l.unit), TOTAL: jod(l.total)})).join('');
+  const terms = s.terms.map(x => fillT(SNIP.term, {TERM: xesc(x)})).join('');
+  let doc = await zip.file('word/document.xml').async('string');
+  doc = fillT(doc, {TITLE: xesc(s.title), OPT_TITLE: xesc(s.title), CUSTOMER: xesc(s.customer), SEGMENT: xesc(SEGMENT), DATE: xesc(longDate(s.date)),
+    OWNER_NAME: xesc(s.owner.name), OWNER_PHONE: xesc(s.owner.phone), OWNER_MOBILE: xesc(s.owner.mobile), OWNER_EMAIL: xesc(s.owner.email),
+    ITEM_ROWS: rows, SUB: jod(s.sub), TAX: jod(s.tax), GRAND: jod(s.grand), TERMS: terms});
+  zip.file('word/document.xml', doc, {createFolders:false});
+  const rp = 'word/_rels/document.xml.rels';
+  zip.file(rp, (await zip.file(rp).async('string')).replace('{{OWNER_EMAIL}}', xesc(encodeURI(s.owner.email))), {createFolders:false});
+  Object.keys(zip.files).filter(p => zip.files[p].dir).forEach(p => delete zip.files[p]);
+  const blob = await zip.generateAsync({type:'blob', compression:'DEFLATE', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  await saveFile(offerName(s) + '.docx', blob); return true;
+}
+function offerData(s){
+  s = s || snapshot();
+  return {title: s.title, customer: s.customer, segment: SEGMENT, date: longDate(s.date), owner: s.owner,
+    rows: s.items.map(l => ({desc: l.desc, qty: l.qty, price: jod(l.unit), total: jod(l.total)})),
+    sub: jod(s.sub), tax: jod(s.tax), grand: jod(s.grand), terms: s.terms};
+}
+async function exportPdf(s){
+  if (!window.jspdf || !window.html2canvas){ toast(tr('t_lib')); return false; }
+  toast(tr('t_prep_pdf'));
+  try { const blob = await renderOfferPdf(offerData(s), 'offer/'); await saveFile(offerName(s) + '.pdf', blob); return true; }
+  catch(e){ toast(tr('t_pdf_fail')); return false; }
+}
+async function exportXlsx(s){
+  if (!window.ExcelJS){ toast(tr('t_lib')); return false; }
+  const wb = new ExcelJS.Workbook(), NF = '#,##0.000', bold = {bold:true};
+  const ws = wb.addWorksheet('Quotation', {pageSetup:{paperSize:9, fitToPage:true, fitToWidth:1, fitToHeight:0}});
+  ws.columns = [{width:5},{width:30},{width:64},{width:7},{width:16},{width:16}];
+  ws.addRow(['Financial Offer']).font = {bold:true, size:16, color:{argb:'FF202945'}};
+  ws.addRow([s.title]).font = {bold:true, size:13}; ws.addRow([]);
+  [['Customer', s.customer, 'Date', longDate(s.date)], ['Segment', SEGMENT, '', ''], ['Account manager', s.owner.name, 'Telephone', s.owner.phone], ['E-mail', s.owner.email, 'Mobile', s.owner.mobile]].forEach(r => { const x = ws.addRow(['', r[0], r[1], '', r[2], r[3]]); x.getCell(3).font = bold; x.getCell(6).font = bold; });
+  ws.addRow([]);
+  const h = ws.addRow(['No.','Model','Description','Qty','Price/unit (JOD)','Total (JOD)']); h.eachCell(c => { c.font = {bold:true, color:{argb:'FFFFFFFF'}}; c.fill = {type:'pattern', pattern:'solid', fgColor:{argb:'FF002060'}}; });
+  const first = h.number + 1;
+  s.items.forEach((l,i) => { const r = ws.addRow([i+1, l.model, l.desc, l.qty, l.unit, null]), n = r.number;
+    r.getCell(6).value = {formula:`ROUND(D${n}*E${n},3)`, result:l.total}; r.getCell(3).alignment = {wrapText:true, vertical:'top'};
+    [5,6].forEach(k => r.getCell(k).numFmt = NF); r.eachCell(c => c.border = {bottom:{style:'thin', color:{argb:'FFD3D5D9'}}}); });
+  const last = first + s.items.length - 1; ws.addRow([]);
+  const tot = (lab, f, res, b) => { const r = ws.addRow(['', '', '', '', lab, {formula:f, result:res}]); r.getCell(5).font = {bold:!!b}; r.getCell(6).font = {bold:!!b}; r.getCell(6).numFmt = NF; return r.number; };
+  const a = tot('Total excluding sales tax', `SUM(F${first}:F${last})`, s.sub), b = tot('Sales tax (16%)', `ROUND(F${a}*16%,3)`, s.tax); tot('Total including sales tax', `F${a}+F${b}`, s.grand, true);
+  ws.addRow([]); ws.addRow(['', 'Terms and Conditions']).font = bold;
+  s.terms.forEach(n => { const r = ws.addRow(['', '• ' + n]); ws.mergeCells(r.number, 2, r.number, 6); r.getCell(2).alignment = {wrapText:true, vertical:'top'}; });
+  await saveFile(offerName(s) + '.xlsx', new Blob([await wb.xlsx.writeBuffer()], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); return true;
+}
+
+/* ---------- offer log (shared database) and admin ---------- */
+let DB = null, USER = null, UID = null, IS_ADMIN = false, CAN_WRITE = null;
+const capP = (async () => {
+  if (!(window.claude && window.claude.use)) return;
+  try { [DB, USER] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } catch(e){}
+  try { if (USER){ UID = await USER.id(); IS_ADMIN = !!(await USER.isOwner()) || !!(await USER.canEdit()); CAN_WRITE = await USER.can('data.write'); } } catch(e){}
+  render();
+})();
+let PV = null;   // the offer being previewed: {id, sig, formats}
+const sigOf = s => JSON.stringify([s.customer, s.title, s.date, s.owner, s.items, s.grand]);
+async function logOffer(s, fmt){
+  if (!DB || !UID) return false;
+  const sig = sigOf(s);
+  if (!PV || PV.sig !== sig) PV = {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), sig, formats: []};
+  if (PV.formats.includes(fmt)) return true;
+  const cams = s.items.filter(i => i.kind === 'cam').reduce((n,i) => n + i.qty, 0);
+  const rec = {...s, id: PV.id, uid: UID, at: new Date().toISOString(), cams, formats: [...PV.formats, fmt], lang: LANG};
+  try {
+    await DB.doc('offers/' + UID).set({uid: UID, preparedBy: s.owner.name, email: s.owner.email, last: rec.at});
+    await DB.collection('offers/' + UID + '/list').doc(PV.id).set(rec);
+    PV.formats.push(fmt); return true;
+  } catch(e){ return false; }
+}
+async function download(fmt){
+  const s = snapshot();
+  if (window.claude){
+    if (CAN_WRITE === false){ toast(tr('t_noaccess')); return; }
+    if (!(await logOffer(s, fmt))){ toast(tr('t_logfail')); return; }
+  }
+  await ({docx:exportDocx, pdf:exportPdf, xlsx:exportXlsx})[fmt](s);
+}
+let ADM = null, admBusy = false;
+async function loadAdmin(force){
+  if (!DB || admBusy || (ADM && !force)) return;
+  admBusy = true; const box = () => $('#adm');
+  const timer = setTimeout(() => { if (box() && !ADM) box().innerHTML = `<div class="empty">${tr('a_slow')}</div>`; }, 10000);
+  try {
+    const users = await DB.collection('offers').get();
+    const lists = await Promise.all(users.docs.map(u => DB.collection('offers/' + u.id + '/list').get()));
+    const offers = lists.flatMap(q => q.docs.map(d => d.data())).filter(Boolean).sort((a,b) => String(b.at).localeCompare(String(a.at)));
+    let profiles = {};
+    try { if (USER && offers.length) profiles = await USER.profiles([...new Set(offers.map(o => o.uid))]); } catch(e){}
+    ADM = {offers, profiles, f:{period: ADM?.f?.period || 'all', who: ADM?.f?.who || ''}};
+  } catch(e){ ADM = null; if (box()) box().innerHTML = `<div class="empty">${tr('a_fail')}</div>`; }
+  finally { clearTimeout(timer); admBusy = false; }
+  if (S.tab === 'admin') render();
+}
+const personOf = o => { const p = ADM.profiles?.[o.uid]; return {name: (p && p.name) || o.owner?.name || '—', email: (p && p.email) || o.owner?.email || ''}; };
+function admFiltered(){
+  const now = new Date(), f = ADM.f;
+  const from = f.period === 'today' ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    : f.period === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1)
+    : f.period === '30' ? new Date(now - 30*864e5) : null;
+  return ADM.offers.filter(o => (!from || new Date(o.at) >= from) && (!f.who || o.uid === f.who));
+}
+function viewAdmin(){
+  if (!IS_ADMIN) return `<div class="empty">${tr('a_only')}</div>`;
+  if (!ADM){ setTimeout(() => loadAdmin(), 0); return `<h2>${tr('a_h')}</h2><div id="adm"><div class="empty">${tr('a_loading')}</div></div>`; }
+  const rows = admFiltered(), dt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('en-GB') + ' ' + d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}); };
+  const people = {};
+  for (const o of ADM.offers) people[o.uid] = personOf(o);
+  const per = {};
+  for (const o of rows){ const p = per[o.uid] || (per[o.uid] = {n:0, sub:0, grand:0, cams:0, last:''}); p.n++; p.sub += +o.sub || 0; p.grand += +o.grand || 0; p.cams += +o.cams || 0; if (String(o.at) > p.last) p.last = o.at; }
+  const tot = rows.reduce((a,o) => ({sub: a.sub + (+o.sub||0), grand: a.grand + (+o.grand||0)}), {sub:0, grand:0});
+  const opt = (v,t,cur) => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(t)}</option>`;
+  return `<div class="gh"><h2>${tr('a_h')}</h2><span class="dl"><button class="btn" data-act="admcsv">${tr('a_csv')}</button><button class="btn" data-act="admreload">${tr('a_reload')}</button></span></div>
+  <p class="muted" style="margin:0 0 12px">${tr('a_p')}</p>
+  <div class="afilters"><label class="f"><span>${tr('a_period')}</span><select data-f="admperiod">${opt('all',tr('a_all'),ADM.f.period)}${opt('today',tr('a_today'),ADM.f.period)}${opt('month',tr('a_month'),ADM.f.period)}${opt('30',tr('a_30'),ADM.f.period)}</select></label>
+    <label class="f"><span>${tr('a_person')}</span><select data-f="admwho">${opt('',tr('a_everyone'),ADM.f.who)}${Object.entries(people).map(([id,p]) => opt(id, p.name, ADM.f.who)).join('')}</select></label></div>
+  <div class="kpis"><div><span>${tr('a_k_offers')}</span><b>${rows.length}</b></div><div><span>${tr('a_k_people')}</span><b>${Object.keys(per).length}</b></div><div><span>${tr('a_k_sub')}</span><b dir="ltr">${jod(tot.sub)} JOD</b></div><div><span>${tr('a_k_grand')}</span><b dir="ltr">${jod(tot.grand)} JOD</b></div></div>
+  <section class="card"><h3>${tr('a_by_person')}</h3><div class="scroll"><table class="atable"><thead><tr><th>${tr('a_c_person')}</th><th>${tr('a_c_email')}</th><th class="n">${tr('a_c_offers')}</th><th class="n">${tr('a_c_cams')}</th><th class="n">${tr('a_k_sub')}</th><th class="n">${tr('a_k_grand')}</th><th>${tr('a_c_last')}</th></tr></thead><tbody>
+    ${Object.entries(per).sort((a,b) => b[1].n - a[1].n).map(([id,p]) => `<tr><td><b>${esc(people[id].name)}</b></td><td dir="ltr">${esc(people[id].email)}</td><td class="n">${p.n}</td><td class="n">${p.cams}</td><td class="n" dir="ltr">${jod(p.sub)}</td><td class="n" dir="ltr">${jod(p.grand)}</td><td dir="ltr">${esc(dt(p.last))}</td></tr>`).join('') || `<tr><td colspan="7" class="muted">${tr('a_none')}</td></tr>`}
+  </tbody></table></div></section>
+  <section class="card"><h3>${tr('a_all_offers')}</h3><div class="scroll"><table class="atable"><thead><tr><th>${tr('a_c_date')}</th><th>${tr('a_c_person')}</th><th>${tr('a_c_customer')}</th><th>${tr('a_c_title')}</th><th class="n">${tr('a_c_cams')}</th><th class="n">${tr('a_k_grand')}</th><th>${tr('a_c_files')}</th></tr></thead><tbody>
+    ${rows.map(o => `<tr><td dir="ltr">${esc(dt(o.at))}</td><td>${esc(people[o.uid]?.name || '—')}</td><td dir="auto">${esc(o.customer)}</td><td dir="auto">${esc(o.title)}</td><td class="n">${+o.cams || 0}</td><td class="n" dir="ltr">${jod(+o.grand || 0)}</td>
+      <td><span class="adl"><button class="btn sm" data-act="admdl" data-f="docx" data-id="${esc(o.id)}" data-u="${esc(o.uid)}">Word</button><button class="btn sm" data-act="admdl" data-f="pdf" data-id="${esc(o.id)}" data-u="${esc(o.uid)}">PDF</button></span></td></tr>`).join('') || `<tr><td colspan="7" class="muted">${tr('a_none')}</td></tr>`}
+  </tbody></table></div></section>`;
+}
+function admCsv(){
+  const rows = admFiltered(), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const head = ['Date','Person','Email','Customer','Offer title','Cameras','Total excl. tax (JOD)','Sales tax (JOD)','Total incl. tax (JOD)','Files'];
+  const body = rows.map(o => { const p = personOf(o); return [o.at, p.name, p.email, o.customer, o.title, o.cams, (+o.sub||0).toFixed(3), (+o.tax||0).toFixed(3), (+o.grand||0).toFixed(3), (o.formats||[]).join(' ')].map(q).join(','); });
+  saveFile('CCTV offers report.csv', new Blob(['\ufeff' + [head.map(q).join(','), ...body].join('\r\n')], {type:'text/csv'}));
+}
+window.__qb = {camOf, lines, totals, S: () => S, ME: () => ME};
+render();
+}
+</script>
+</body>
+</html>
